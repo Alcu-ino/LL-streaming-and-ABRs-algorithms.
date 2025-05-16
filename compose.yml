@@ -1,0 +1,8 @@
+version: "3.8"
+
+services:
+  videojs:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "500:8080"
