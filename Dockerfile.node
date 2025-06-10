@@ -1,0 +1,13 @@
+# Stage 1: Build con Node.js
+FROM node:24-alpine AS node-build
+
+WORKDIR /app
+
+# Copia tutto il codice (inclusa la cartella http-streaming-main)
+RUN apk add --no-cache git
+COPY ./http-streaming-main ./
+
+RUN npm install
+RUN npm run build
+
+#RUN mkdir -p /app/dist && cp -R ./dist/* /app/dist/

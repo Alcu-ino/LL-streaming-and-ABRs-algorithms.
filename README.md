@@ -1,4 +1,11 @@
-Aggiunta del file chart-stats.js in http-streaming-main/scripts con funzioni per produrre grafici (Buffer, delay e bandwidth) e resettare la cattura e esportare i valori in file con estensione .csv.
-
-Nella directory del progetto ci sono i file di avvio del docker, con cui si fa avviare node e nginx e il file di configurazione di quest'ultimo. 
-Il container mappa la porta 500 locale con la 8080 su cui il docker espone il servizio. C'è anche un file compose.yml per rendere l'avvio più semplice.
+# VIDEO-JS Charts and stats
+Video.js è un web player, open source, che supporta e permette di riprodurre i formati video dash e hls. Il progetto aggiunge al player anche una sezione per la registrazione delle performance della riproduzione streaming, l'export dei dati e la loro visualizzazione, attraverso grafici, in live.
+## Modifiche al progetto
+Aggiunta del file chart-stats.js in http-streaming-main/scripts contenente funzioni per produrre grafici (Buffer, delay e bandwidth), resettare la cattura e esportare i valori in file con estensione ".csv" .
+Aggiunta dei file docker per gestire l'avvio del player e di nginx (relativo file di configurazione presente nella directory principale).
+## Installazione 
+```bash
+docker compose build  # Costruisce le immagini
+docker compose up  
+#Avvia i container: (1)Node (build videojs) (2)Nginx (espone player su localhost:8080)
+```

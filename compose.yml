@@ -1,8 +1,23 @@
 version: "3.8"
 
 services:
+  # Servizio per il build di Video.js
   videojs:
-    build: .
-    restart: unless-stopped
+    build:
+      context: .
+      dockerfile: Dockerfile.node
+    volumes:
+      - ./dist:/app/dist  # Condivide l'output del build con l'host
+
+  # Servizio Nginx
+  nginx:
+    build:
+      context: .
+      dockerfile: Dockerfile.nginx
+    depends_on:
+      - videojs
     ports:
-      - "500:8080"
+      - "8080:8080"
+    restart: unless-stopped
+    volumes:
+      - ./dist:/usr/share/nginx/html  # Monta i file buildati
