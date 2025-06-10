@@ -7,7 +7,9 @@ services:
       context: .
       dockerfile: Dockerfile.node
     volumes:
-      - ./dist:/app/dist  # Condivide l'output del build con l'host
+      - ./dist:/output 
+    command: sh -c "npm install && npm run build && cp -r /app/* /output/"
+    # Condivide l'output del build con l'host
 
   # Servizio Nginx
   nginx:
