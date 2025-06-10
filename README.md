@@ -11,6 +11,6 @@ docker compose up
 ```
 P.S. Il servizio sarà disponibile quando verra printato sul terminale del compose 
 ```bash
-videojs-1 exites with code 0 
+videojs-1 exited with code 0 
 ```
 Se si tenterà di accedere prima alla pagina 127.0.0.1:8080 verrà generato un errore 403.   
