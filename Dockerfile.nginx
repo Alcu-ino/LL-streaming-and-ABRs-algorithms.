@@ -1,11 +1,7 @@
 FROM nginx:stable-alpine
+
 # Copia configurazione nginx personalizzata
 COPY nginx.conf /etc/nginx/nginx.conf
-
-# Copia i file buildati
-COPY ./dist /usr/share/nginx/html
-# Espone la porta giusta
-EXPOSE 8080
 
 # Avvia nginx
 CMD ["nginx", "-g", "daemon off;"]

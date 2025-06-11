@@ -23,3 +23,14 @@ services:
     restart: unless-stopped
     volumes:
       - ./dist:/usr/share/nginx/html  # Monta i file buildati
+      
+#servizio nginx che espone ffmpeg
+  nginxffmpeg:
+    build:
+      context: .
+      dockerfile: ./srvffmpeg/Dockerfile.nginxffmpeg
+    ports:
+      - "80:80"
+    restart: unless-stopped
+    volumes:
+      - ./srvffmpeg/live:/usr/share/nginx/html  # Monta i file buildati
