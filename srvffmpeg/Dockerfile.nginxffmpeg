@@ -1,4 +1,4 @@
-FROM nginx:stable-alpine
+FROM d3fk/nginx-fpm:sse
 
 # Copia configurazione nginx personalizzata
 COPY ./srvffmpeg/nginx.conf /etc/nginx/nginx.conf
