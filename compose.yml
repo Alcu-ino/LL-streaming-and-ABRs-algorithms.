@@ -30,9 +30,9 @@ services:
     container_name: fpm-app
     volumes:
       - ./srvffmpeg/files:/usr/share/nginx/html
+    command: sh -c "php-fpm && chmod 777 /usr/share/nginx/html/"
     networks:
       - app-network
-      #command chmod 777 
   nginxffmpeg:
     build:
       context: .
