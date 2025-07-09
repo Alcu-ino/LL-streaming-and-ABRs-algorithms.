@@ -1,8 +1,5 @@
 #!/bin/bash
 
-#drawbox=x=0:y=0:width=400:height=100:color=black@0.5:t=fill,\
-#drawtext=text='%{localtime\:%M}\:%{localtime\:%S}.%{eif\:1M*t-1K*trunc(t*1K)\:d\:3}':x=15:y=20:\
-#fontfile=/usr/share/fonts/truetype/freefont/FreeSans.ttf:fontsize=80:fontcolor=white,\
 
 # GLOBAL VARIABLES
 # GOP [frames] = seg_duration [s] * framerate [frames/s]
@@ -18,20 +15,22 @@ gop=30
 fragDuration=0.5
 fragType='every_frame' # every_frame, duration, [none]
 #CBR (Constant Bit Rate)
-bitrate=3000K \
+bitrate=3000K
 
 # Encoder
-cd /home/vito/ffmpeg/ffmpeg_sources/ffmpeg && \
+cd ~/ffmpeg_sources/ffmpeg && \
 ./ffmpeg \
 -v verbose \
 -listen 1 \
--i 'rtmp://192.168.1.23:1935/stream/test' \
+-i 'rtmp://127.0.0.1:44444/stream/test' \
 -flags +global_header \
 -r $framerate \
 \
 -filter_complex "settb=AVTB,setpts='trunc(PTS/1K)*1K+st(1,trunc(RTCTIME/1K))-1K*trunc(ld(1)/1K)',\
-split=1[s0];\
-[s0]scale=1280x720[s0]" \
+drawbox=x=0:y=0:width=400:height=100:color=black@0.5:t=fill,\
+drawtext=text='%{localtime\:%M}\:%{localtime\:%S}.%{eif\:1M*t-1K*trunc(t*1K)\:d\:3}':x=15:y=20:\
+fontfile=/usr/share/fonts/truetype/freefont/FreeSans.ttf:fontsize=80:fontcolor=white,\
+split=1[s0]" \
 \
 -pix_fmt yuv420p \
 -c:v libx264 \
@@ -65,8 +64,6 @@ split=1[s0];\
 -adaptation_sets "id=0,streams=v id=1,streams=a" \
 -init_seg_name init-L\$RepresentationID\$.mp4 \
 -media_seg_name frag-N\$Number\$-L\$RepresentationID\$.mp4 \
--http_persistent 1 \
+-method PUT \
 -f dash \
-"http://127.0.0.1:80/upload/live.mpd"#
-# './tmp/live.mpd'
-# 'http://localhost:9001/live/live.mpd'
+"http://127.0.0.1:80/upload/live.mpd"
