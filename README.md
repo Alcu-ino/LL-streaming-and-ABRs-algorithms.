@@ -14,3 +14,5 @@ P.S. Il servizio sarà disponibile quando verra printato sul terminale del compo
 videojs-1 exited with code 0 
 ```
 Se si tenterà di accedere prima alla pagina 127.0.0.1:8080 verrà generato un errore 403.   
+##Credits
+Il server che salva e serve i frammenti ffmpeg fa uso di [docker-nginx-dav-ext-module](https://github.com/camptocamp/docker-nginx-dav-ext-module)
