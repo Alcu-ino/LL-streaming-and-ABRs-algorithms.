@@ -1,57 +1,78 @@
 <?php
 // upload.php
-// // Recupera il nome file da Nginx tramite fastcgi_param
+
+// Debug: log inizio
+error_log("UPLOAD: inizio");
+
+// Esegui senza limiti di tempo
+set_time_limit(0);
+// Continua anche se il client chiude
+ignore_user_abort(true);
+
+// Recupera il nome del file dal fastcgi_param
 $filename = $_SERVER['UPLOAD_FILENAME'] ?? null;
 if (!$filename) {
     http_response_code(400);
-    echo "Nessun nome file specificato\n";
+    echo "Missing filename\n";
+    error_log("UPLOAD: filename mancante");
     exit;
 }
-// Sicurezza: rimuovi eventuali percorsi
+
+// Sicurezza: prendi solo basename
 $basename = basename($filename);
 
-// Directory di upload
+// Directory di destinazione
 $uploadDir = __DIR__ . '/';
-if (!is_dir($uploadDir)) {
-    // Crea la cartella se non esiste
-    if (!mkdir($uploadDir, 0755, true)) {
-        http_response_code(500);
-        echo "Errore creazione directory upload\n";
-        exit;
-    }
-}
-
-// Percorso completo del file da scrivere
+// Percorso file
 $filepath = $uploadDir . $basename;
 
-// Apri gli stream per leggere e scrivere a blocchi
+// Apri stream input
 $in = fopen('php://input', 'rb');
 if (!$in) {
     http_response_code(500);
-    error_log("Impossibile aprire php://input\n");
-    exit;
-}
-$out = fopen($filepath, 'wb');
-if (!$out) {
-    http_response_code(500);
-    error_log("Impossibile aprire file in scrittura: $filepath\n");
-    fclose($in);
+    echo "Failed to open php://input\n";
+    error_log("UPLOAD: errore apertura php://input");
     exit;
 }
 
-// Legge e scrive a blocchi per efficienza e per non saturare memoria
+stream_set_blocking($in, true);
+//debug
+$test = fread($in, 1024);
+error_log("TEST fread() length: " . strlen($test));
+
+// Scrivi su file temp per evitare file incompleti
+$out = fopen($filepath, 'wb');
+if (!$out) {
+    fclose($in);
+    http_response_code(500);
+    echo "Failed to open output file\n";
+    error_log("UPLOAD: errore apertura file output $tmpFile");
+    exit;
+}
+
+// Leggi e scrivi a blocchi
 while (!feof($in)) {
     $buf = fread($in, 8192);
-    if ($buf === false) break;
-    fwrite($out, $buf);
+    if ($buf === false) {
+        error_log("UPLOAD: errore fread()");
+        break;
+    }
+    if (strlen($buf) === 0) {
+        usleep(50);
+        continue;
+    }
+    if (fwrite($out, $buf) === false) {
+        error_log("UPLOAD: errore fwrite()");
+        break;
+    }
+    fflush($out);
 }
+
 fclose($in);
 fclose($out);
 
-// Se è manifest .mpd, potresti voler post-processare (es. sostituire URL interni),
-// ma se serve solo salvarlo così com’è, va bene.
-
-// Rispondi subito con 200
 http_response_code(200);
-error_log("OK: $basename salvato.\n");
+echo "OK\n";
+error_log("UPLOAD: completato $basename");
+
 ?>
