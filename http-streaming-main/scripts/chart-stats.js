@@ -58,7 +58,7 @@ function updateChartData() {
         if(buffered.length < 0 || bufferedEnd < 0){
             delay = 0;
         } else {
-            delay = buffered.end(buffered.length-1) - currentTime;;
+            delay = buffered.end(buffered.length-1) - currentTime;
         }
         // può essere negativo quando va in rebuffering, quindi in realtà buffer nullo
 
