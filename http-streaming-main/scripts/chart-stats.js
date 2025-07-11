@@ -51,19 +51,19 @@ function updateChartData() {
         const seekable = player.seekable();        
         let delay = 0;
         let liveEdge = 0;
-        
+        let bufferTime = 0;
+
         let bufferedEnd = buffered.end(buffered.length-1) - currentTime; 
         //prende ultimo tempo dell'ultimo elemento nel buffer e fa delta con tempo di riproduzione corrente (ho escluso dal buffer eventi passati anche se presenti in questa maniera) potrebbe essere sostituito con bufferedEnd()
-        let bufferTime = 0;
         if(buffered.length < 0 || bufferedEnd < 0){
-            bufferTime = 0;
+            delay = 0;
         } else {
-            bufferTime = buffered.end(buffered.length-1) - currentTime;;
+            delay = buffered.end(buffered.length-1) - currentTime;;
         }
         // può essere negativo quando va in rebuffering, quindi in realtà buffer nullo
 
         bufferChart.data.labels.push(currentTime);
-        bufferChart.data.datasets[0].data.push(bufferTime);
+        bufferChart.data.datasets[3].data.push(delay);
         
 	//prende bandwidth stimata e bitrate direttamente dal manifest (su alcuni manifest settati male ES rai non c'è dichiarazione del bitrate) 
         if (playlist && playlist.attributes) {
@@ -73,14 +73,14 @@ function updateChartData() {
 	
         if (seekable && seekable.length > 0) {
             liveEdge = seekable.end(seekable.length-1); // Fine della finestra seekable = punto più vicino al "live"
-            delay = liveEdge - currentTime;
+            bufferTime = liveEdge - currentTime;
         } 
-        if(delay<0){
-            delay = 0;
+        if(bufferTime<0){
+            bufferTime = 0;
         }
         //non è un delay reale sulla produzione del segmento ma sull'ultimo pezzo di video disponibile per il seek
         //nel non live è pari ai secondi alla fine del video
-        bufferChart.data.datasets[3].data.push(delay);
+        bufferChart.data.datasets[0].data.push(bufferTime);
 
         bufferChart.update();
     } catch (error) {
@@ -130,7 +130,7 @@ function exportCSV() {
     const labels = bufferChart.data.labels;
     const datasets = bufferChart.data.datasets;
     
-    let csvContent = "Tempo,Buffer (s),Bitrate Download (kbps),Bitrate Video (kbps),Delay (s)\n";
+    let csvContent = "Tempo, Buffer(s), Bitrate Download (kbps), Bitrate Video (kbps), Delay (s)\n";
 
     for (let i = 0; i < labels.length; i++) {
         const row = [
