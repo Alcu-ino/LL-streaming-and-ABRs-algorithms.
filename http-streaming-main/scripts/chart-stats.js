@@ -67,8 +67,8 @@ function updateChartData() {
         
 	//prende bandwidth stimata e bitrate direttamente dal manifest (su alcuni manifest settati male ES rai non c'è dichiarazione del bitrate) 
         if (playlist && playlist.attributes) {
-            bufferChart.data.datasets[1].data.push(player.tech_.vhs.bandwidth / 1024);
-            bufferChart.data.datasets[2].data.push(playlist.attributes.BANDWIDTH / 1024);
+            bufferChart.data.datasets[1].data.push(player.tech_.vhs.bandwidth / 1000);
+            bufferChart.data.datasets[2].data.push(playlist.attributes.BANDWIDTH / 1000);
         }
 	
         if (seekable && seekable.length > 0) {
