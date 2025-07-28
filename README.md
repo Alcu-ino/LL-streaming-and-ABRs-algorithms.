@@ -8,7 +8,7 @@ Aggiunta di una checkbox per la selezione di un'altra regola ABR oltre ELASTIC, 
 ## Pipeline
 La pipeline è così costituita:
 
-Un flusso RTMP viene ricevuto da uno script FFmpeg,in ascolto sull'indirizzo (rtmp://127.0.0.1:44444/stream/test)  , il quale si occupa di codificare lo stream in formato DASH. Lo stream codificato viene quindi inoltrato al server Origin (nome del container: server-ffmpeg-1), dove viene salvato ed esposto tramite un manifest e i relativi segmenti all'indirizzo:
+Un flusso RTMP viene ricevuto da uno script FFmpeg,in ascolto sull'indirizzo (rtmp://127.0.0.1:1935/stream/test)  , il quale si occupa di codificare lo stream in formato DASH. Lo stream codificato viene quindi inoltrato al server Origin (nome del container: server-ffmpeg-1), dove viene salvato ed esposto tramite un manifest e i relativi segmenti all'indirizzo:
 http://127.0.0.1/live.mpd.
 
 Il player video viene reso disponibile al client tramite il container nginx-videojs-1, che serve i file presenti nella cartella /dist, condivisa con il container videojs-1, in cui è compilato il progetto Node.js.

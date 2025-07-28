@@ -22,7 +22,7 @@ cd ~/ffmpeg_sources/ffmpeg && \
 ./ffmpeg \
 -v verbose \
 -listen 1 \
--i 'rtmp://127.0.0.1:44444/stream/test' \
+-i 'rtmp://127.0.0.1:1935/stream/test' \
 -flags +global_header \
 -r $framerate \
 \
