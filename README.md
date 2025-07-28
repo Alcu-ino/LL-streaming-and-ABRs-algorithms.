@@ -11,7 +11,7 @@ La pipeline è così costituita:
 ### FFmpeg script 
 Un flusso RTMP viene ricevuto da uno script FFmpeg, in ascolto sull'indirizzo _rtmp://127.0.0.1:1935/stream/test_, il quale si occupa di codificare lo stream in formato DASH. Lo stream codificato viene quindi inoltrato al server Origin.
 ### Server Origin (server-ffmpeg)
-Il server Origin è gestito con Nginx _(nome del container: *server-ffmpeg*)_, riceve la richiesta PUT e salva i chunk ed il manifest nella cartella _/srvffmpeg/files_ per garantire la persistenza. Espone, poi, i contenuti salvati, in particolare il manifest e i relativi segmenti, all'indirizzo:
+Il server Origin è gestito con Nginx _(nome del container: **server-ffmpeg**)_, riceve la richiesta PUT e salva i chunk ed il manifest nella cartella _/srvffmpeg/files_ per garantire la persistenza. Espone, poi, i contenuti salvati, in particolare il manifest e i relativi segmenti, all'indirizzo:
 _http://127.0.0.1/live.mpd_.
 Nel compose si copia il file di configurazione e si condivide la cartella files con le segenti righe.
 ```docker
