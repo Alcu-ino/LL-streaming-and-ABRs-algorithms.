@@ -16,9 +16,8 @@ Il player video viene reso disponibile al client tramite il container nginx-vide
 
 ## Installazione 
 ```bash
-docker compose build  # Costruisce le immagini
+docker compose build
 docker compose up  
-#Avvia i container: (1)Node (build videojs) (2)Nginx (espone player su localhost:8080)
 ```
 P.S. Il servizio sarà disponibile quando verra printato sul terminale del compose 
 ```bash
@@ -26,6 +25,9 @@ videojs-1 exited with code 0
 ```
 ## Troubleshooting
 1) Se si tenterà di accedere prima alla pagina 127.0.0.1:8080 verrà generato un errore 403.  
-2) Un errore comune nella pipeline è che il server nginx-ffmpeg non riesca a salvare i chunk inviati da ffmpeg con metodo PUT. Errore 500 nel log verbose di docker. Questo è perchè bisogna settare i permessi di scrittura e lettura per la cartella srvffmpeg/files dove vengono salvati in maniera persistente i chunk. 
+2) Un errore comune nella pipeline è che il server nginx-ffmpeg non riesca a salvare i chunk inviati da ffmpeg con metodo PUT. Errore 500 nel log verbose di docker. Questo è perchè bisogna settare i permessi di scrittura e lettura per la cartella srvffmpeg/files dove vengono salvati in maniera persistente i chunk.
+```bash
+usr@host: ~/path/videojs-ll-metrics/srvffmpeg$ chmod 766 files 
+```
 ## Credits
 Il server che salva e serve i frammenti ffmpeg fa uso di [docker-nginx-dav-ext-module](https://github.com/camptocamp/docker-nginx-dav-ext-module)
