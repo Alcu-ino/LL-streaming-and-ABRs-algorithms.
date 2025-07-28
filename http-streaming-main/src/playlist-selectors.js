@@ -1,12 +1,13 @@
 import window from 'global/window';
-import Playlist from './playlist';
+import Playlist from './playlist.js';
 import { codecsForPlaylist } from './util/codecs.js';
-import logger from './util/logger';
+import logger from './util/logger.js';
 import { timeUntilRebuffer } from './ranges.js';
-import config from './config';
+import config from './config.js';
+
 
 const logFn = logger('PlaylistSelector');
-const representationToString = function(representation) {
+const representationToString = function (representation) {
   if (!representation || !representation.playlist) {
     return;
   }
@@ -33,7 +34,7 @@ const representationToString = function(representation) {
  * @param {HTMLElement} el the htmlelement to work on
  * @param {string} the proprety to get the style for
  */
-const safeGetComputedStyle = function(el, property) {
+const safeGetComputedStyle = function (el, property) {
   if (!el) {
     return '';
   }
@@ -54,10 +55,10 @@ const safeGetComputedStyle = function(el, property) {
  * @param {Function} sortFn Different comparators
  * @function stableSort
  */
-const stableSort = function(array, sortFn) {
+const stableSort = function (array, sortFn) {
   const newArray = array.slice();
 
-  array.sort(function(left, right) {
+  array.sort(function (left, right) {
     const cmp = sortFn(left, right);
 
     if (cmp === 0) {
@@ -77,7 +78,7 @@ const stableSort = function(array, sortFn) {
  * than zero if the bandwidth of right is greater than left and
  * exactly zero if the two are equal.
  */
-export const comparePlaylistBandwidth = function(left, right) {
+export const comparePlaylistBandwidth = function (left, right) {
   let leftBandwidth;
   let rightBandwidth;
 
@@ -103,19 +104,19 @@ export const comparePlaylistBandwidth = function(left, right) {
  * than zero if the resolution.width of right is greater than left and
  * exactly zero if the two are equal.
  */
-export const comparePlaylistResolution = function(left, right) {
+export const comparePlaylistResolution = function (left, right) {
   let leftWidth;
   let rightWidth;
 
   if (left.attributes.RESOLUTION &&
-      left.attributes.RESOLUTION.width) {
+    left.attributes.RESOLUTION.width) {
     leftWidth = left.attributes.RESOLUTION.width;
   }
 
   leftWidth = leftWidth || window.Number.MAX_VALUE;
 
   if (right.attributes.RESOLUTION &&
-      right.attributes.RESOLUTION.width) {
+    right.attributes.RESOLUTION.width) {
     rightWidth = right.attributes.RESOLUTION.width;
   }
 
@@ -124,8 +125,8 @@ export const comparePlaylistResolution = function(left, right) {
   // NOTE - Fallback to bandwidth sort as appropriate in cases where multiple renditions
   // have the same media dimensions/ resolution
   if (leftWidth === rightWidth &&
-      left.attributes.BANDWIDTH &&
-      right.attributes.BANDWIDTH) {
+    left.attributes.BANDWIDTH &&
+    right.attributes.BANDWIDTH) {
     return left.attributes.BANDWIDTH - right.attributes.BANDWIDTH;
   }
   return leftWidth - rightWidth;
@@ -150,7 +151,7 @@ export const comparePlaylistResolution = function(left, right) {
  * currently detected bandwidth, accounting for some amount of
  * bandwidth variance
  */
-export let simpleSelector = function(
+export let simpleSelector = function (
   main,
   playerBandwidth,
   playerWidth,
@@ -159,50 +160,255 @@ export let simpleSelector = function(
   playlistController,
   bufferedSeconds
 ) {
+  if (document.getElementById("use-dynamic").checked === true) {
+    console.log("isDYNAMIC");
+    let playerObjectFit="cover";
+    // const {
+    //   main,
+    //   bandwidth: playerBandwidth,
+    //   playerWidth,
+    //   playerHeight,
+    //   playerObjectFit,
+    //   limitRenditionByPlayerDimensions,
+    //   playlistController
+    // };
+    // If we end up getting called before `main` is available, exit early
+    if (!main) {
+      return;
+    }
 
-  // If we end up getting called before `main` is available, exit early
-  if (!main) {
-    return;
-  }
-
-  const options = {
-    bandwidth: playerBandwidth,
-    width: playerWidth,
-    height: playerHeight,
-    limitRenditionByPlayerDimensions
-  };
-
-  let playlists = main.playlists;
-
-  // if playlist is audio only, select between currently active audio group playlists.
-  if (Playlist.isAudioOnly(main)) {
-    playlists = playlistController.getAudioTrackPlaylists_();
-    // add audioOnly to options so that we log audioOnly: true
-    // at the buttom of this function for debugging.
-    options.audioOnly = true;
-  }
-  // convert the playlists to an intermediary representation to make comparisons easier
-  let sortedPlaylistReps = playlists.map((playlist) => {
-    let bandwidth;
-    const width = playlist.attributes && playlist.attributes.RESOLUTION && playlist.attributes.RESOLUTION.width;
-    const height = playlist.attributes && playlist.attributes.RESOLUTION && playlist.attributes.RESOLUTION.height;
-
-    bandwidth = playlist.attributes && playlist.attributes.BANDWIDTH;
-
-    bandwidth = bandwidth || window.Number.MAX_VALUE;
-
-    return {
-      bandwidth,
-      width,
-      height,
-      playlist
+    const options = {
+      bandwidth: playerBandwidth,
+      width: playerWidth,
+      height: playerHeight,
+      limitRenditionByPlayerDimensions
     };
-  });
 
-  stableSort(sortedPlaylistReps, (left, right) => left.bandwidth - right.bandwidth);
+    let playlists = main.playlists;
 
-  // filter out any playlists that have been excluded due to
-  // incompatible configurations
+    // if playlist is audio only, select between currently active audio group playlists.
+    if (Playlist.isAudioOnly(main)) {
+      playlists = playlistController.getAudioTrackPlaylists_();
+      // add audioOnly to options so that we log audioOnly: true
+      // at the buttom of this function for debugging.
+      options.audioOnly = true;
+    }
+    // convert the playlists to an intermediary representation to make comparisons easier
+    let sortedPlaylistReps = playlists.map((playlist) => {
+      let bandwidth;
+      const width = playlist.attributes && playlist.attributes.RESOLUTION && playlist.attributes.RESOLUTION.width;
+      const height = playlist.attributes && playlist.attributes.RESOLUTION && playlist.attributes.RESOLUTION.height;
+
+      bandwidth = playlist.attributes && playlist.attributes.BANDWIDTH;
+
+      bandwidth = bandwidth || window.Number.MAX_VALUE;
+
+      return {
+        bandwidth,
+        width,
+        height,
+        playlist
+      };
+    });
+
+    stableSort(sortedPlaylistReps, (left, right) => left.bandwidth - right.bandwidth);
+
+    // filter out any playlists that have been excluded due to
+    // incompatible configurations
+    sortedPlaylistReps = sortedPlaylistReps.filter((rep) => !Playlist.isIncompatible(rep.playlist));
+
+    // filter out any playlists that have been disabled manually through the representations
+    // api or excluded temporarily due to playback errors.
+    let enabledPlaylistReps = sortedPlaylistReps.filter((rep) => Playlist.isEnabled(rep.playlist));
+
+    if (!enabledPlaylistReps.length) {
+      // if there are no enabled playlists, then they have all been excluded or disabled
+      // by the user through the representations api. In this case, ignore exclusion and
+      // fallback to what the user wants by using playlists the user has not disabled.
+      enabledPlaylistReps = sortedPlaylistReps.filter((rep) => !Playlist.isDisabled(rep.playlist));
+    }
+
+    // filter out any variant that has greater effective bitrate
+    // than the current estimated bandwidth
+    const bandwidthPlaylistReps = enabledPlaylistReps.filter((rep) => rep.bandwidth * config.BANDWIDTH_VARIANCE < playerBandwidth);
+
+    let highestRemainingBandwidthRep =
+      bandwidthPlaylistReps[bandwidthPlaylistReps.length - 1];
+
+    // get all of the renditions with the same (highest) bandwidth
+    // and then taking the very first element
+    const bandwidthBestRep = bandwidthPlaylistReps.filter((rep) => rep.bandwidth === highestRemainingBandwidthRep.bandwidth)[0];
+
+    // if we're not going to limit renditions by player size, make an early decision.
+    if (limitRenditionByPlayerDimensions === false) {
+      const chosenRep = (
+        bandwidthBestRep ||
+        enabledPlaylistReps[0] ||
+        sortedPlaylistReps[0]
+      );
+
+      if (chosenRep && chosenRep.playlist) {
+        let type = 'sortedPlaylistReps';
+
+        if (bandwidthBestRep) {
+          type = 'bandwidthBestRep';
+        }
+        if (enabledPlaylistReps[0]) {
+          type = 'enabledPlaylistReps';
+        }
+        logFn(`choosing ${representationToString(chosenRep)} using ${type} with options`, options);
+
+        return chosenRep.playlist;
+      }
+
+      logFn('could not choose a playlist with options', options);
+      return null;
+    }
+
+    // filter out playlists without resolution information
+    const haveResolution = bandwidthPlaylistReps.filter((rep) => rep.width && rep.height);
+
+    // sort variants by resolution
+    stableSort(haveResolution, (left, right) => left.width - right.width);
+
+    // if we have the exact resolution as the player use it
+    const resolutionBestRepList = haveResolution.filter((rep) => rep.width === playerWidth && rep.height === playerHeight);
+
+    highestRemainingBandwidthRep = resolutionBestRepList[resolutionBestRepList.length - 1];
+    // ensure that we pick the highest bandwidth variant that have exact resolution
+    const resolutionBestRep = resolutionBestRepList.filter((rep) => rep.bandwidth === highestRemainingBandwidthRep.bandwidth)[0];
+
+    let resolutionPlusOneList;
+    let resolutionPlusOneSmallest;
+    let resolutionPlusOneRep;
+
+    // find the smallest variant that is larger than the player
+    // if there is no match of exact resolution
+    if (!resolutionBestRep) {
+      resolutionPlusOneList = haveResolution.filter((rep) => {
+        if (playerObjectFit === 'cover') {
+          // video will be scaled up to cover the player. We need to
+          // make sure rendition is at least as wide and as high as the
+          // player.
+          return rep.width > playerWidth && rep.height > playerHeight;
+        }
+
+        // video will be scaled down to fit inside the player soon as
+        // its resolution exceeds player size in at least one dimension.
+        return rep.width > playerWidth || rep.height > playerHeight;
+      });
+
+      // find all the variants have the same smallest resolution
+      resolutionPlusOneSmallest = resolutionPlusOneList.filter((rep) => rep.width === resolutionPlusOneList[0].width &&
+        rep.height === resolutionPlusOneList[0].height);
+
+      // ensure that we also pick the highest bandwidth variant that
+      // is just-larger-than the video player
+      highestRemainingBandwidthRep =
+        resolutionPlusOneSmallest[resolutionPlusOneSmallest.length - 1];
+      resolutionPlusOneRep = resolutionPlusOneSmallest.filter((rep) => rep.bandwidth === highestRemainingBandwidthRep.bandwidth)[0];
+    }
+
+    let leastPixelDiffRep;
+
+    // If this selector proves to be better than others,
+    // resolutionPlusOneRep and resolutionBestRep and all
+    // the code involving them should be removed.
+    if (playlistController.leastPixelDiffSelector) {
+      // find the variant that is closest to the player's pixel size
+      const leastPixelDiffList = haveResolution.map((rep) => {
+        rep.pixelDiff = Math.abs(rep.width - playerWidth) + Math.abs(rep.height - playerHeight);
+        return rep;
+      });
+
+      // get the highest bandwidth, closest resolution playlist
+      stableSort(leastPixelDiffList, (left, right) => {
+        // sort by highest bandwidth if pixelDiff is the same
+        if (left.pixelDiff === right.pixelDiff) {
+          return right.bandwidth - left.bandwidth;
+        }
+
+        return left.pixelDiff - right.pixelDiff;
+      });
+
+      leastPixelDiffRep = leastPixelDiffList[0];
+    }
+
+    // fallback chain of variants
+    const chosenRep = (
+      leastPixelDiffRep ||
+      resolutionPlusOneRep ||
+      resolutionBestRep ||
+      bandwidthBestRep ||
+      enabledPlaylistReps[0] ||
+      sortedPlaylistReps[0]
+    );
+
+    if (chosenRep && chosenRep.playlist) {
+      let type = 'sortedPlaylistReps';
+
+      if (leastPixelDiffRep) {
+        type = 'leastPixelDiffRep';
+      } else if (resolutionPlusOneRep) {
+        type = 'resolutionPlusOneRep';
+      } else if (resolutionBestRep) {
+        type = 'resolutionBestRep';
+      } else if (bandwidthBestRep) {
+        type = 'bandwidthBestRep';
+      } else if (enabledPlaylistReps[0]) {
+        type = 'enabledPlaylistReps';
+      }
+
+      logFn(`choosing ${representationToString(chosenRep)} using ${type} with options`, options);
+      return chosenRep.playlist;
+    }
+    logFn('could not choose a playlist with options', options);
+    return null;
+  } else {
+    console.log("isELASTIC");
+    // If we end up getting called before `main` is available, exit early
+    if (!main) {
+      return;
+    }
+
+    const options = {
+      bandwidth: playerBandwidth,
+      width: playerWidth,
+      height: playerHeight,
+      limitRenditionByPlayerDimensions
+    };
+
+    let playlists = main.playlists;
+
+    // if playlist is audio only, select between currently active audio group playlists.
+    if (Playlist.isAudioOnly(main)) {
+      playlists = playlistController.getAudioTrackPlaylists_();
+      // add audioOnly to options so that we log audioOnly: true
+      // at the buttom of this function for debugging.
+      options.audioOnly = true;
+    }
+    // convert the playlists to an intermediary representation to make comparisons easier
+    let sortedPlaylistReps = playlists.map((playlist) => {
+      let bandwidth;
+      const width = playlist.attributes && playlist.attributes.RESOLUTION && playlist.attributes.RESOLUTION.width;
+      const height = playlist.attributes && playlist.attributes.RESOLUTION && playlist.attributes.RESOLUTION.height;
+
+      bandwidth = playlist.attributes && playlist.attributes.BANDWIDTH;
+
+      bandwidth = bandwidth || window.Number.MAX_VALUE;
+
+      return {
+        bandwidth,
+        width,
+        height,
+        playlist
+      };
+    });
+
+    stableSort(sortedPlaylistReps, (left, right) => left.bandwidth - right.bandwidth);
+
+    // filter out any playlists that have been excluded due to
+    // incompatible configurations
     sortedPlaylistReps = sortedPlaylistReps.filter((rep) => !Playlist.isIncompatible(rep.playlist));
 
     // filter out any playlists that have been disabled manually through the representations
@@ -234,18 +440,18 @@ export let simpleSelector = function(
     let levelE = 0;
     let manualLevel = false;
     let precState = 0; // 0 below qL, 1 inside deadzone, 2 above qH
-      
+
     // Creo una copia dell'array main.playlists
     const sortedPlaylists = main.playlists.slice();
-      
+
     // Ordino la copia in base alla proprietà BANDWIDTH
     sortedPlaylists.sort((a, b) => a.attributes.BANDWIDTH - b.attributes.BANDWIDTH);
-    
+
     const enabledPlaylists = sortedPlaylists.filter(playlist => Playlist.isEnabled(playlist));
     const enabledPlaylistIds = enabledPlaylists.map(playlist => playlist.id);
 
     function _onFragment(queueTime, isPlaying, curBitrate) {
-      
+
       // Ora il primo elemento ha il valore minimo e l'ultimo elemento ha il valore massimo
       const maxBitrate = sortedPlaylists[sortedPlaylists.length - 1].attributes.BANDWIDTH;
       const minBitrate = sortedPlaylists[0].attributes.BANDWIDTH;
@@ -279,7 +485,7 @@ export let simpleSelector = function(
       let deltaTime;
       const d = (isPlaying ? 1 : 0);
 
-      
+
       if (tLast < 0) {
         deltaTime = 0;
         intError = e;
@@ -290,12 +496,12 @@ export let simpleSelector = function(
         if (zeroIntError) {
           intError = 0;
         }
-        intError += deltaTime * e; 
+        intError += deltaTime * e;
       }
       tLast = new Date().getTime();
 
-      let k1 = 1/100;
-      let k2 = 1/1000;
+      let k1 = 1 / 100;
+      let k2 = 1 / 1000;
 
       den = 1.0 - (k1 * e) - (k2 * intError);
 
@@ -345,8 +551,8 @@ export let simpleSelector = function(
       } else {
         levelE = lastLevel;
       }
-  return levelE;
-}
+      return levelE;
+    }
 
     function resetIntegralError(data) {
       if (zeroIntError) {
@@ -358,23 +564,23 @@ export let simpleSelector = function(
       if (!main) {
         return;
       }
-    
+
       let playlists = main.playlists;
-    
+
       let sortedPlaylistReps = playlists.map((playlist) => {
         let bandwidth = playlist.attributes && playlist.attributes.BANDWIDTH;
         bandwidth = bandwidth || Number.MAX_VALUE;
-    
+
         return {
           bandwidth,
           playlist
         };
       });
-    
+
       sortedPlaylistReps.sort((left, right) => left.bandwidth - right.bandwidth);
-    
+
       let chosenPlaylist = null;
-    
+
       for (let i = 0; i < sortedPlaylistReps.length; i++) {
         if (rate >= sortedPlaylistReps[i].bandwidth) {
           chosenPlaylist = sortedPlaylistReps[i].playlist;
@@ -382,7 +588,7 @@ export let simpleSelector = function(
           break;
         }
       }
-    
+
       return chosenPlaylist ? chosenPlaylist.id : null;
     }
 
@@ -398,22 +604,22 @@ export let simpleSelector = function(
 
     if (level !== false) {
       elasticBestRep = main.playlists.find(playlist => playlist.id.includes(level.toString()));
-      
+
       // Troviamo tutte le risoluzioni che soddisfano i criteri
       const matchingResolutions = sortedPlaylistReps.filter(rep => {
-          return rep.bandwidth <= elasticBestRep.attributes.BANDWIDTH && rep.width <= playerWidth || rep.height <= playerHeight;
+        return rep.bandwidth <= elasticBestRep.attributes.BANDWIDTH && rep.width <= playerWidth || rep.height <= playerHeight;
       });
-  
+
       // Ordininiamo le risoluzioni in base alla differenza di larghezza di banda
       matchingResolutions.sort((a, b) => {
-          return Math.abs(a.bandwidth - elasticBestRep.attributes.BANDWIDTH) - Math.abs(b.bandwidth - elasticBestRep.attributes.BANDWIDTH);
+        return Math.abs(a.bandwidth - elasticBestRep.attributes.BANDWIDTH) - Math.abs(b.bandwidth - elasticBestRep.attributes.BANDWIDTH);
       });
-  
+
       // Selezioniamo il primo elemento dall'array ordinato
       elasticBestRepResolution = matchingResolutions[0];
-  };
+    };
 
-  let elasticBestRepResolutionPlaylist = elasticBestRepResolution.playlist;
+    let elasticBestRepResolutionPlaylist = elasticBestRepResolution.playlist;
 
     // if we're not going to limit renditions by player size, make an early decision.
     if (limitRenditionByPlayerDimensions === false) {
@@ -422,10 +628,10 @@ export let simpleSelector = function(
         enabledPlaylistReps[0] ||
         sortedPlaylistReps[0]
       );
-      
+
       if (chosenRep) {
         let type;
-  
+
         if (chosenRep === elasticBestRep) {
           type = 'elasticBestRep';
         } else if (chosenRep === enabledPlaylistReps[0]) {
@@ -435,7 +641,7 @@ export let simpleSelector = function(
         } else {
           type = 'unknown';
         }
-    
+
         console.log(`choosing:`, chosenRep, `using ${type} with options`, options);
         console.log(bufferedSeconds);
         if (chosenRep === elasticBestRep) {
@@ -456,7 +662,7 @@ export let simpleSelector = function(
       enabledPlaylistReps[0] ||
       sortedPlaylistReps[0]
     );
-    
+
     if (chosenRep) {
       let type;
 
@@ -467,11 +673,11 @@ export let simpleSelector = function(
       } else if (chosenRep === sortedPlaylistReps[0]) {
         type = 'sortedPlaylistReps';
       } else if (chosenRep === elasticBestRepResolutionPlaylist) {
-          type = 'elasticBestRepResolutionPlaylist';
+        type = 'elasticBestRepResolutionPlaylist';
       } else {
         type = 'unknown';
       }
-  
+
       console.log(`choosing:`, chosenRep, `using ${type} with options`, options);
       if (chosenRep === elasticBestRep || chosenRep === elasticBestRepResolutionPlaylist) {
         return chosenRep;
@@ -481,7 +687,9 @@ export let simpleSelector = function(
     }
     console.log('could not choose a playlist with options', options);
     return null;
-  };
+  }
+
+};
 
 export const TEST_ONLY_SIMPLE_SELECTOR = (newSimpleSelector) => {
   const oldSimpleSelector = simpleSelector;
@@ -505,13 +713,13 @@ export const TEST_ONLY_SIMPLE_SELECTOR = (newSimpleSelector) => {
  * currently detected bandwidth, accounting for some amount of
  * bandwidth variance
  */
-export const lastBandwidthSelector = function() {
+export const lastBandwidthSelector = function () {
   const pixelRatio = this.useDevicePixelRatio ? window.devicePixelRatio || 1 : 1;
 
   const buffer = this.tech_.buffered();
   const currentTime = this.tech_.currentTime();
   let maxBufferedTime = 0;
-  
+
   for (let i = 0; i < buffer.length; i++) {
     const start = buffer.start(i);
     const end = buffer.end(i);
@@ -519,7 +727,7 @@ export const lastBandwidthSelector = function() {
       maxBufferedTime = end;
     }
   }
-  
+
   const bufferedSeconds = maxBufferedTime - currentTime;
 
   return simpleSelector(
@@ -547,7 +755,7 @@ export const lastBandwidthSelector = function() {
  * playlist selector function.
  * @see https://en.wikipedia.org/wiki/Moving_average#Exponential_moving_average
  */
-export const movingAverageBandwidthSelector = function(decay) {
+export const movingAverageBandwidthSelector = function (decay) {
   let average = -1;
   let lastSystemBandwidth = -1;
 
@@ -555,7 +763,7 @@ export const movingAverageBandwidthSelector = function(decay) {
     throw new Error('Moving average bandwidth decay must be between 0 and 1.');
   }
 
-  return function() {
+  return function () {
     const pixelRatio = this.useDevicePixelRatio ? window.devicePixelRatio || 1 : 1;
 
     if (average < 0) {
@@ -613,7 +821,7 @@ export const movingAverageBandwidthSelector = function(decay) {
  *         The amount of time in seconds switching to this playlist will rebuffer. A
  *         negative value means that switching will cause zero rebuffering.
  */
-export const minRebufferMaxBandwidthSelector = function(settings) {
+export const minRebufferMaxBandwidthSelector = function (settings) {
   const {
     main,
     currentTime,
@@ -694,7 +902,7 @@ export const minRebufferMaxBandwidthSelector = function(settings) {
  *         The lowest bitrate playlist that contains a video codec.  If no such rendition
  *         exists pick the lowest audio rendition.
  */
-export const lowestBitrateCompatibleVariantSelector = function() {
+export const lowestBitrateCompatibleVariantSelector = function () {
   // filter out any playlists that have been excluded due to
   // incompatible configurations or playback errors
   const playlists = this.playlists.main.playlists.filter(Playlist.isEnabled);
