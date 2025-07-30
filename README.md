@@ -54,3 +54,24 @@ usr@host: ~/path/videojs-ll-metrics/srvffmpeg$ chmod 766 files
 ```
 ## Credits
 Il server che salva e serve i frammenti ffmpeg fa uso di [docker-nginx-dav-ext-module](https://github.com/camptocamp/docker-nginx-dav-ext-module)
+
+# TEST
+Si è implementato anche un ambiente di test per confrontare due diversi ABR. Per ovviare al problema del differente profilo di rete si è disposta questa soluzione.
+## chrome1 e chrome2
+Setup di due docker kasm/chrome connessi alla rete rete_kasm. Hanno all'interno nella cartella Desktop uno script che con tc varia il profilo di rete e lo tiene identico per entrambi i container.
+Il player va aggiunto alla rete:
+```bash
+docker network connect rete_kasm videojs
+``` 
+[controllare i nomi da docker ps]
+(si potrebbe automatizzare)
+Le due tab di google chrome sono accessibili tramite VNC una su porta 7000, l'altra su porta 8000.
+### CONNESSIONE A VNC
+User : kasm_user
+Password: password
+## TEST PLAYER
+Attraverso
+ ```bash
+docker network inspect rete_kasm
+``` 
+si può trovare l'ip della macchina videojs che offre il servizio del player e accedervi tramite http://<IP>:8080

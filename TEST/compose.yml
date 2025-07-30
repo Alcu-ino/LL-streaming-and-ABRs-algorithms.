@@ -1,0 +1,47 @@
+services:
+  chrome1:
+    user: root
+    image: kasmweb/chrome:1.17.0
+    container_name: chrome1
+    privileged: true
+    networks:
+      rete_kasm:
+        ipv4_address: 10.0.0.5
+    ports:
+      - "7000:6901"
+    environment:
+      - VNC_PW=password
+    shm_size: 512m
+    stdin_open: true
+    tty: true
+    restart: unless-stopped
+    volumes:
+      - ./script/profilo_banda_docker.sh:/home/kasm-user/Desktop/profilo_banda_docker.sh
+    command: ["bash", "-c", "cd /home/kasm-user/Desktop && ./profilo_banda_docker.sh"]
+
+  chrome2:
+    user: root
+    image: kasmweb/chrome:1.17.0
+    container_name: chrome2
+    privileged: true
+    networks:
+      rete_kasm:
+        ipv4_address: 10.0.0.10
+    ports:
+      - "8000:6901"
+    environment:
+      - VNC_PW=password
+    shm_size: 512m
+    stdin_open: true
+    tty: true
+    restart: unless-stopped
+    volumes:
+      - ./script/profilo_banda_docker.sh:/home/kasm-user/Desktop/profilo_banda_docker.sh
+    command: ["bash", "-c", "cd /home/kasm-user/Desktop && ./profilo_banda_docker.sh"]
+networks:
+  rete_kasm:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.0.0.0/24
+
