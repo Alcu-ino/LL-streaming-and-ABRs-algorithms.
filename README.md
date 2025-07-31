@@ -1,4 +1,4 @@
-# VIDEO-JS Charts and stats
+# (INTRODUZIONE) VIDEO-JS Charts and stats
 Video.js è un web player, open source, che supporta e permette di riprodurre i formati video dash e hls. Il progetto aggiunge al player anche una sezione per la registrazione delle performance della riproduzione streaming, l'export dei dati e la loro visualizzazione, attraverso grafici, in live.
 ## Modifiche al progetto
 Aggiunta del file _http-streaming-main/scripts/**chart-stats.js**_ contenente funzioni per produrre grafici (Buffer, delay e bandwidth), resettare la cattura e esportare i valori in file con estensione ".csv".
@@ -7,12 +7,33 @@ Aggiunta dei file docker e del compose per gestire l'avvio dell'intera **archite
 Aggiunta di una **checkbox** per la selezione di un'altra regola ABR oltre ELASTIC e seguente inclusione della regola dal metodo **simpleSelector** descritto nel file
 _http-streaming-main/src/player-selectors.js_ e richiamato in _http-streaming-main/src/videojs-http-streaming.js_
 ## Pipeline
-La pipeline è così costituita:
-### FFmpeg script 
-Un flusso RTMP viene ricevuto da uno script FFmpeg, in ascolto sull'indirizzo _rtmp://127.0.0.1:1935/stream/test_, il quale si occupa di codificare lo stream in formato DASH. Lo stream codificato viene quindi inoltrato al server Origin.
+## 📦 Contenitori Docker – Descrizione, I/O e Porte
+
+| **Nome Container**   | **Ruolo**                                                                 | **Porte esposte** | **Input**                                                                                  | **Output**                                                                                         |
+|----------------------|---------------------------------------------------------------------------|-------------------|---------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------|
+| `server-ffmpeg`      | Server **Origin**: salva e serve manifest e segmenti video (DASH)         | `80:80`           | Richieste HTTP PUT da FFmpeg (`.mpd` + `.m4s`); Copie via volume nella cartella `/files` | Esposizione via HTTP dei file su: `http://127.0.0.1:80/`                                   |
+| `videojs`            | Contenitore di **build** del player Video.js                              | _Nessuna_         | Codice sorgente player; dipendenze `npm`                                                  | Player compilato (`index.html`, JS, grafici ecc.) copiato in `/dist` (via volume `./dist:/output`) |
+| `nginx-videojs`      | Server **frontend**: serve il player Video.js compilato                   | `8080:8080`       | Contenuto statico del player (montato da `./dist`)                                           | Player accessibile via browser su `http://127.0.0.1:8080`                                           |
+| `chrome1`            | Browser **Chrome** controllato via VNC per test ABR                       | `7000:6901`       | Script `tc` per limitazione banda e latenza; Accesso al player tramite IP container       | Log file rete (`log.txt`); Comportamento ABR osservabile via interfaccia VNC                    |
+| `chrome2`            | Seconda istanza browser **Chrome** (parallela per test comparativi ABR)   | `8000:6901`       | Stesso profilo `tc` di `chrome1`; Accesso al player tramite IP container                 | Log file rete (`log.txt`); Comportamento ABR osservabile via interfaccia VNC                    |
+
+---
+
+## 🎥 Script e Componenti Esterni
+
+| **Nome/Tipo**         | **Descrizione**                                                                                      | **Input**                                 | **Output**                                |
+|-----------------------|------------------------------------------------------------------------------------------------------|-------------------------------------------|--------------------------------------------|
+| `FFmpeg script`       | Codifica e invia stream RTMP → DASH al server `server-ffmpeg`                                        | Stream RTMP da OBS o altro (`rtmp://...`) | Manifesto `.mpd` e segmenti `.m4s`         |
+| `tc` (in `chromeX`)   | Simula condizioni di rete instabili: delay, perdita, variazione banda                               | Parametri di rete (rate, delay, loss)     | Rete simulata + log test (`log.txt`)       |
+
+Di seguito l'analisi di tutti gli elementi che costituiscono la pipeline già in tabella:
+### FFmpeg script
+Un flusso RTMP, generato ad esempio da applicativo OBS, viene ricevuto da uno script FFmpeg, in ascolto sull'indirizzo _rtmp://127.0.0.1:1935/stream/test_, il quale si occupa di codificare lo stream in formato DASH. Lo stream codificato viene quindi inoltrato al server Origin.
+![SCHERMATA CONFIGURAZIONE OBS](./confOBS.png)
+
 ### Server Origin (server-ffmpeg)
-Il server Origin è gestito con Nginx _(nome del container: **server-ffmpeg**)_, riceve la richiesta PUT e salva i chunk ed il manifest nella cartella _/srvffmpeg/files_ per garantire la persistenza. Espone, poi, i contenuti salvati, in particolare il manifest e i relativi segmenti, all'indirizzo:
-_http://127.0.0.1/live.mpd_.
+Il server Origin è gestito con Nginx _(nome del container: **server-ffmpeg**)_, riceve la richiesta PUT da FFmpeg all'indirizzo _http://127.0.0.1:80/upload/_ e salva i chunk ed il manifest nella cartella _/srvffmpeg/files_ per garantire la persistenza. Espone, poi, i contenuti salvati, in particolare il manifest e i relativi segmenti, all'indirizzo:
+_http://127.0.0.1:80/live.mpd_.
 Nel compose si copia il file di configurazione e si condivide la cartella files con le segenti righe.
 ```docker
     volumes:
@@ -21,15 +42,16 @@ Nel compose si copia il file di configurazione e si condivide la cartella files 
 ```
 Il server è mappato sulla porta 80 sia interna che esterna
 ### Player (nginx-videojs)
-Il player video viene reso disponibile ai client tramite il container _**nginx-videojs**_, che espone, sempre attraverso Nginx, i file della compilazione Node.js presenti nella cartella /dist, condivisa con il container _videojs_.
+Il player video viene reso disponibile ai client tramite il container _**nginx-videojs**_, che espone, sempre attraverso Nginx, i file della compilazione Node.js presenti nella cartella /dist, condivisa con il container _videojs_ (in cui avviene la compilazione stessa, vedi in seguito).
 La cartella _dist_ viene montate nella posizione _/usr/share/nginx/html_:
 ```docker
     volumes:
       - ./dist:/usr/share/nginx/html
 ```
-
+L'indirizzo a cui è raggiungibile è http://127.0.0.1:8080
+e mappa la porta 8080 interna alla 8080 esterna.
 ### Compilazione del player Node.js (videojs)
-Il progetto Node.js è contenuto e compilato nel container _**videojs**_. Attraverso il seguente comando nel file compose il progetto viene compilato nella cartella output e il contenuto è salvato in maniera permanente nella cartella _dist_.
+Il progetto Node.js è contenuto e compilato nel container _**videojs**_. Attraverso il seguente comando nel file compose, il progetto viene compilato nella cartella output e il contenuto è salvato in maniera permanente nella cartella _dist_.
 ```docker
     volumes:
       - ./dist:/output 
@@ -56,22 +78,30 @@ usr@host: ~/path/videojs-ll-metrics/srvffmpeg$ chmod 766 files
 Il server che salva e serve i frammenti ffmpeg fa uso di [docker-nginx-dav-ext-module](https://github.com/camptocamp/docker-nginx-dav-ext-module)
 
 # TEST
-È stato implementato un ambiente di test per confrontare due diversi algoritmi di Adaptive Bitrate (ABR).
-Per garantire condizioni di rete identiche e superare il problema delle differenze di profilo, è stata adottata la seguente soluzione.
+È stato implementato un ambiente di test, nella cartella TEST, per confrontare due diversi algoritmi di Adaptive Bitrate (ABR), risolvendo il problema di dover garantire condizioni di rete identiche e dando la possibilità di modificare i profili di rete a proprio piacimento. È stata adottata la seguente soluzione:
 ## chrome1 e chrome2
-Sono stati configurati due container Docker basati sull’immagine kasmweb/chrome, entrambi collegati alla rete rete_kasm.
-All’interno della cartella Desktop di ciascun container è presente uno script che utilizza tc per impostare lo stesso profilo di rete, mantenendolo sincronizzato tra i due ambienti.
-
-Il container del player (videojs) deve essere aggiunto manualmente alla rete:
+Sono stati configurati due container Docker basati sull’immagine kasmweb/chrome, entrambi collegati alla rete di nome "rete_kasm".
+All’interno della cartella _Desktop_ di ciascun container è presente uno script che utilizza tc per impostare lo stesso profilo di rete, mantenendolo sincronizzato tra i due ambienti, e il suo _log.txt_.
+I container chrome1 e chrome2 permettono l'esecuzione del browser chrome e la riproduzione di contenuti dal player, dopo aver incluso il container del player stesso nella rete:
 ```bash
 docker network connect rete_kasm videojs
 ``` 
 [controllare i nomi da docker ps]
-(si potrebbe automatizzare)
 
-Le due istanze di Chrome sono accessibili via VNC:
-chrome1: porta 7000
-chrome2: porta 8000
+Le due istanze di Chrome sono accessibili via VNC agli indirizzi:
+chrome1:  https://127.0.0.1:7000
+chrome2:  https://127.0.0.1:8000
+(le porte esterne mappano la porta interna al docker 6901)
+### CREDENZIALI CONNESSIONE A VNC
+User : kasm_user
+Password: password
+### TEST PLAYER
+Per ottenere l’indirizzo IP del container videojs (che espone il servizio del player sulla porta 8080), , dopo averlo aggiunto alla rete, eseguire:
+ ```bash
+docker network inspect rete_kasm
+``` 
+Una volta individuato l’IP, è possibile accedere al player da browser al player tramite:
+http://<IP>:8080
 ### SCRIPT TC
 All'interno dello script è presente la funzione `limit_banda()`, utilizzata per applicare un profilo di rete simulato su tutte le interfacce disponibili (escluse le interfacce `lo`).
 
@@ -89,13 +119,4 @@ Viene usato `tc` (Traffic Control) per:
 4. Applicare effetti `netem` per simulare condizioni di rete reali (ritardo e perdita).
 
 Questa funzione è chiamata ciclicamente dallo script per alternare la banda tra 5mbit e 3mbit ogni 30 secondi, permettendo test comparativi affidabili tra due ambienti (es. due browser/container) con lo stesso profilo di rete.
-### CONNESSIONE A VNC
-User : kasm_user
-Password: password
-## TEST PLAYER
-Per ottenere l’indirizzo IP del container videojs (che espone il servizio del player sulla porta 8080), eseguire:
- ```bash
-docker network inspect rete_kasm
-``` 
-Una volta individuato l’IP, è possibile accedere al player da browser tramite:
-http://<IP>:8080
+Cambiando le regole dello script tc si possono impostare profili di rete differenti.
