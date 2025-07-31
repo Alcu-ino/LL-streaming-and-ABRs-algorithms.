@@ -93,7 +93,7 @@ chrome1:  https://127.0.0.1:7000
 chrome2:  https://127.0.0.1:8000
 (le porte esterne mappano la porta interna al docker 6901)
 ### CREDENZIALI CONNESSIONE A VNC
-User : kasm_user
+User : kasm_user<br>
 Password: password
 ### TEST PLAYER
 Per ottenere l’indirizzo IP del container videojs (che espone il servizio del player sulla porta 8080), , dopo averlo aggiunto alla rete, eseguire:
@@ -119,5 +119,5 @@ Viene usato `tc` (Traffic Control) per:
 4. Applicare effetti `netem` per simulare condizioni di rete reali (ritardo e perdita).
 
 Questa funzione è chiamata ciclicamente dallo script per alternare la banda tra 5mbit e 3mbit ogni 30 secondi, permettendo test comparativi affidabili tra due ambienti (es. due browser/container) con lo stesso profilo di rete.
-Cambiando le regole dello script tc si possono impostare profili di rete differenti.
+Cambiando le regole dello script tc si possono impostare profili di rete differenti.<br>
 ![RAPPRESENTAZIONE GRAFICA DELL'AMBIENTE DI TEST](./test.jpg)
