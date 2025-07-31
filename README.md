@@ -120,3 +120,4 @@ Viene usato `tc` (Traffic Control) per:
 
 Questa funzione è chiamata ciclicamente dallo script per alternare la banda tra 5mbit e 3mbit ogni 30 secondi, permettendo test comparativi affidabili tra due ambienti (es. due browser/container) con lo stesso profilo di rete.
 Cambiando le regole dello script tc si possono impostare profili di rete differenti.
+![RAPPRESENTAZIONE GRAFICA DELL'AMBIENTE DI TEST](./test.jpg)
