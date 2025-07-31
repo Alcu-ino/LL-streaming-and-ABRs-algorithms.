@@ -56,22 +56,46 @@ usr@host: ~/path/videojs-ll-metrics/srvffmpeg$ chmod 766 files
 Il server che salva e serve i frammenti ffmpeg fa uso di [docker-nginx-dav-ext-module](https://github.com/camptocamp/docker-nginx-dav-ext-module)
 
 # TEST
-Si è implementato anche un ambiente di test per confrontare due diversi ABR. Per ovviare al problema del differente profilo di rete si è disposta questa soluzione.
+È stato implementato un ambiente di test per confrontare due diversi algoritmi di Adaptive Bitrate (ABR).
+Per garantire condizioni di rete identiche e superare il problema delle differenze di profilo, è stata adottata la seguente soluzione.
 ## chrome1 e chrome2
-Setup di due docker kasm/chrome connessi alla rete rete_kasm. Hanno all'interno nella cartella Desktop uno script che con tc varia il profilo di rete e lo tiene identico per entrambi i container.
-Il player va aggiunto alla rete:
+Sono stati configurati due container Docker basati sull’immagine kasmweb/chrome, entrambi collegati alla rete rete_kasm.
+All’interno della cartella Desktop di ciascun container è presente uno script che utilizza tc per impostare lo stesso profilo di rete, mantenendolo sincronizzato tra i due ambienti.
+
+Il container del player (videojs) deve essere aggiunto manualmente alla rete:
 ```bash
 docker network connect rete_kasm videojs
 ``` 
 [controllare i nomi da docker ps]
 (si potrebbe automatizzare)
-Le due tab di google chrome sono accessibili tramite VNC una su porta 7000, l'altra su porta 8000.
+
+Le due istanze di Chrome sono accessibili via VNC:
+chrome1: porta 7000
+chrome2: porta 8000
+### SCRIPT TC
+All'interno dello script è presente la funzione `limit_banda()`, utilizzata per applicare un profilo di rete simulato su tutte le interfacce disponibili (escluse le interfacce `lo`).
+
+La funzione accetta un parametro, ovvero il limite di banda da applicare (es. `5mbit`, `3mbit`, ecc.), e imposta su ciascuna interfaccia:
+
+- una latenza fissa (`DELAY`, es. 55ms),
+- una percentuale di perdita di pacchetti (`LOSS`, es. 5%),
+- e una limitazione di banda (rate) secondo il parametro passato.
+
+Viene usato `tc` (Traffic Control) per:
+
+1. Rimuovere eventuali regole precedenti;
+2. Applicare una coda HTB (Hierarchical Token Bucket);
+3. Definire una classe con il rate specificato;
+4. Applicare effetti `netem` per simulare condizioni di rete reali (ritardo e perdita).
+
+Questa funzione è chiamata ciclicamente dallo script per alternare la banda tra 5mbit e 3mbit ogni 30 secondi, permettendo test comparativi affidabili tra due ambienti (es. due browser/container) con lo stesso profilo di rete.
 ### CONNESSIONE A VNC
 User : kasm_user
 Password: password
 ## TEST PLAYER
-Attraverso
+Per ottenere l’indirizzo IP del container videojs (che espone il servizio del player sulla porta 8080), eseguire:
  ```bash
 docker network inspect rete_kasm
 ``` 
-si può trovare l'ip della macchina videojs che offre il servizio del player e accedervi tramite http://<IP>:8080
+Una volta individuato l’IP, è possibile accedere al player da browser tramite:
+http://<IP>:8080

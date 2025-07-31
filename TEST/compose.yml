@@ -17,7 +17,8 @@ services:
     restart: unless-stopped
     volumes:
       - ./script/profilo_banda_docker.sh:/home/kasm-user/Desktop/profilo_banda_docker.sh
-    command: ["bash", "-c", "cd /home/kasm-user/Desktop && ./profilo_banda_docker.sh"]
+    entrypoint: []
+    command: ["bash", "-c", "/home/kasm-user/Desktop/profilo_banda_docker.sh & exec /dockerstartup/vnc_startup.sh"]
 
   chrome2:
     user: root
@@ -37,11 +38,12 @@ services:
     restart: unless-stopped
     volumes:
       - ./script/profilo_banda_docker.sh:/home/kasm-user/Desktop/profilo_banda_docker.sh
-    command: ["bash", "-c", "cd /home/kasm-user/Desktop && ./profilo_banda_docker.sh"]
+    entrypoint: []
+    command: ["bash", "-c", "/home/kasm-user/Desktop/profilo_banda_docker.sh & exec /dockerstartup/vnc_startup.sh"]
+
 networks:
   rete_kasm:
     driver: bridge
     ipam:
       config:
         - subnet: 10.0.0.0/24
-
