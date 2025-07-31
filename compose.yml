@@ -23,7 +23,7 @@ services:
     volumes:
       - ./dist:/usr/share/nginx/html
   # Servizio Nginx
-  server-ffmpeg:
+  nginx-server-origin:
     build:
       context: ./docker-nginx-dav-ext-module
       dockerfile: Dockerfile
