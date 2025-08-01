@@ -29,7 +29,7 @@ _videojs/http-streaming-main/src/player-selectors.js_ e richiamato in _videojs/h
 Di seguito l'analisi di tutti gli elementi che costituiscono la pipeline già in tabella:
 ### FFmpeg script
 Un flusso RTMP, generato ad esempio da applicativo OBS, viene ricevuto da uno script FFmpeg, in ascolto sull'indirizzo _rtmp://127.0.0.1:1935/stream/test_, il quale si occupa di codificare lo stream in formato DASH. Lo stream codificato viene quindi inoltrato al server Origin.
-![SCHERMATA CONFIGURAZIONE OBS](./Foto README/confOBS.png)
+![SCHERMATA CONFIGURAZIONE OBS](./Foto_README/confOBS.png)
 Nello script viene specificata la posizione dell'installazione standard di ffmpeg su ubuntu se viene compilato, in caso modificare la riga 21 con la posizione corretta:
  ```bash
 cd ~/ffmpeg_sources/ffmpeg && \
@@ -61,7 +61,7 @@ Il progetto Node.js è contenuto e compilato nel container _**videojs**_. Attrav
       - ./videojs/dist:/output 
     command: sh -c "npm install && npm run build && cp -r /app/* /output/"
 ```
-![RAPPRESENTAZIONE GRAFICA DEL FLUSSO](./Foto README/pipeline.jpg)
+![RAPPRESENTAZIONE GRAFICA DEL FLUSSO](./Foto_README/pipeline.jpg)
 
 ## Installazione 
 ```bash
@@ -129,4 +129,4 @@ Viene usato `tc` (Traffic Control) per:
 
 Questa funzione è chiamata ciclicamente dallo script per alternare la banda tra 5mbit e 3mbit ogni 30 secondi, permettendo test comparativi affidabili tra due ambienti (es. due browser/container) con lo stesso profilo di rete.
 Cambiando le regole dello script tc si possono impostare profili di rete differenti.<br>
-![RAPPRESENTAZIONE GRAFICA DELL'AMBIENTE DI TEST](./Foto README/test.jpg)
+![RAPPRESENTAZIONE GRAFICA DELL'AMBIENTE DI TEST](./Foto_README/test.jpg)
