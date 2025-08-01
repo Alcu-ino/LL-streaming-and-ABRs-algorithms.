@@ -1,19 +1,17 @@
-version: "3.8"
-
 services:
   # Servizio per il build di Video.js
   videojs:
     build:
-      context: .
+      context: ./videojs
       dockerfile: Dockerfile.node
     volumes:
-      - ./dist:/output 
+      - ./videojs/dist:/output 
     command: sh -c "npm install && npm run build && cp -r /app/* /output/"
     # Condivide l'output del build con l'host
-  # Servizio Nginx
+  # Servizio Nginx player
   nginx-videojs:
     build:
-      context: .
+      context: ./videojs
       dockerfile: Dockerfile.nginx
     depends_on:
       - videojs
@@ -21,16 +19,16 @@ services:
       - "8080:8080"
     restart: unless-stopped
     volumes:
-      - ./dist:/usr/share/nginx/html
-  # Servizio Nginx
+      - ./videojs/dist:/usr/share/nginx/html
+  # Servizio Nginx server origin
   nginx-server-origin:
     build:
-      context: ./docker-nginx-dav-ext-module
+      context: ./nginx-server-origin
       dockerfile: Dockerfile
     ports:
       - "80:80"
     volumes:
-      - ./srvffmpeg/nginx.conf:/etc/nginx/conf.d/default.conf:ro
-      - ./srvffmpeg/files:/usr/share/nginx/html:rw
+      - ./nginx-server-origin/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx-server-origin/chunks:/usr/share/nginx/html:rw
     environment:
       - NGINX_USER=root

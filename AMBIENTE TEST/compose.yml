@@ -16,7 +16,7 @@ services:
     tty: true
     restart: unless-stopped
     volumes:
-      - ./script/profilo_banda_docker.sh:/home/kasm-user/Desktop/profilo_banda_docker.sh
+      - ./profilo_banda_docker.sh:/home/kasm-user/Desktop/profilo_banda_docker.sh
     entrypoint: []
     command: ["bash", "-c", "/home/kasm-user/Desktop/profilo_banda_docker.sh & exec /dockerstartup/vnc_startup.sh"]
 
@@ -37,7 +37,7 @@ services:
     tty: true
     restart: unless-stopped
     volumes:
-      - ./script/profilo_banda_docker.sh:/home/kasm-user/Desktop/profilo_banda_docker.sh
+      - ./profilo_banda_docker.sh:/home/kasm-user/Desktop/profilo_banda_docker.sh
     entrypoint: []
     command: ["bash", "-c", "/home/kasm-user/Desktop/profilo_banda_docker.sh & exec /dockerstartup/vnc_startup.sh"]
 

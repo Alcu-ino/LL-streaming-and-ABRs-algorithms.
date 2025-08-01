@@ -1,19 +1,19 @@
 # (INTRODUZIONE) VIDEO-JS Charts and stats
 Video.js è un web player, open source, che supporta e permette di riprodurre i formati video dash e hls. Il progetto aggiunge al player anche una sezione per la registrazione delle performance della riproduzione streaming, l'export dei dati e la loro visualizzazione, attraverso grafici, in live.
 ## Modifiche al progetto
-Aggiunta del file _http-streaming-main/scripts/**chart-stats.js**_ contenente funzioni per produrre grafici (Buffer, delay e bandwidth), resettare la cattura e esportare i valori in file con estensione ".csv".
-Aggiunta della funzione srr tramite file _http-streaming-main/scripts/**srr.js**_ per il calcolo del ritardo di rete.
+Aggiunta del file _videojs/http-streaming-main/scripts/**chart-stats.js**_ contenente funzioni per produrre grafici (Buffer, delay e bandwidth), resettare la cattura e esportare i valori in file con estensione ".csv".
+Aggiunta della funzione srr tramite file _videojs/http-streaming-main/scripts/**srr.js**_ per il calcolo del ritardo di rete.
 Aggiunta dei file docker e del compose per gestire l'avvio dell'intera **architettura** (_compose.yml_ presente nella directory principale).
 Aggiunta di una **checkbox** per la selezione di un'altra regola ABR oltre ELASTIC e seguente inclusione della regola dal metodo **simpleSelector** descritto nel file
-_http-streaming-main/src/player-selectors.js_ e richiamato in _http-streaming-main/src/videojs-http-streaming.js_
+_videojs/http-streaming-main/src/player-selectors.js_ e richiamato in _videojs/http-streaming-main/src/videojs-http-streaming.js_
 ## Pipeline
 ## 📦 Contenitori Docker – Descrizione, I/O e Porte
 
 | **Nome Container**   | **Ruolo**                                                                 | **Porte esposte** | **Input**                                                                                  | **Output**                                                                                         |
 |----------------------|---------------------------------------------------------------------------|-------------------|---------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------|
-| `server-ffmpeg`      | Server **Origin**: salva e serve manifest e segmenti video (DASH)         | `80:80`           | Richieste HTTP PUT da FFmpeg (`.mpd` + `.m4s`); Copie via volume nella cartella `/files` | Esposizione via HTTP dei file su: `http://127.0.0.1:80/`                                   |
-| `videojs`            | Contenitore di **build** del player Video.js                              | _Nessuna_         | Codice sorgente player; dipendenze `npm`                                                  | Player compilato (`index.html`, JS, grafici ecc.) copiato in `/dist` (via volume `./dist:/output`) |
-| `nginx-videojs`      | Server **frontend**: serve il player Video.js compilato                   | `8080:8080`       | Contenuto statico del player (montato da `./dist`)                                           | Player accessibile via browser su `http://127.0.0.1:8080`                                           |
+| `nginx-server-origin`      | Server **Origin**: salva e serve manifest e segmenti video (DASH)         | `80:80`           | Richieste HTTP PUT da FFmpeg (`.mpd` + `.m4s`); Copie via volume nella cartella `/chunks` | Esposizione via HTTP dei file su: `http://127.0.0.1:80/`                                   |
+| `videojs`            | Contenitore di **build** del player Video.js                              | _Nessuna_         | Codice sorgente player; dipendenze `npm`                                                  | Player compilato (`index.html`, JS, grafici ecc.) copiato in `./videojs/dist` (via volume `./videojs/dist:/output`) |
+| `nginx-videojs`      | Server **frontend**: serve il player Video.js compilato                   | `8080:8080`       | Contenuto statico del player (montato da `./videojs/dist`)                                           | Player accessibile via browser su `http://127.0.0.1:8080`                                           |
 | `chrome1`            | Browser **Chrome** controllato via VNC per test ABR                       | `7000:6901`       | Script `tc` per limitazione banda e latenza; Accesso al player tramite IP container       | Log file rete (`log.txt`); Comportamento ABR osservabile via interfaccia VNC                    |
 | `chrome2`            | Seconda istanza browser **Chrome** (parallela per test comparativi ABR)   | `8000:6901`       | Stesso profilo `tc` di `chrome1`; Accesso al player tramite IP container                 | Log file rete (`log.txt`); Comportamento ABR osservabile via interfaccia VNC                    |
 
@@ -29,35 +29,39 @@ _http-streaming-main/src/player-selectors.js_ e richiamato in _http-streaming-ma
 Di seguito l'analisi di tutti gli elementi che costituiscono la pipeline già in tabella:
 ### FFmpeg script
 Un flusso RTMP, generato ad esempio da applicativo OBS, viene ricevuto da uno script FFmpeg, in ascolto sull'indirizzo _rtmp://127.0.0.1:1935/stream/test_, il quale si occupa di codificare lo stream in formato DASH. Lo stream codificato viene quindi inoltrato al server Origin.
-![SCHERMATA CONFIGURAZIONE OBS](./confOBS.png)
+![SCHERMATA CONFIGURAZIONE OBS](./Foto README/confOBS.png)
+Nello script viene specificata la posizione dell'installazione standard di ffmpeg su ubuntu se viene compilato, in caso modificare la riga 21 con la posizione corretta:
+ ```bash
+cd ~/ffmpeg_sources/ffmpeg && \
+```
 
-### Server Origin (server-ffmpeg)
-Il server Origin è gestito con Nginx _(nome del container: **server-ffmpeg**)_, riceve la richiesta PUT da FFmpeg all'indirizzo _http://127.0.0.1:80/upload/_ e salva i chunk ed il manifest nella cartella _/srvffmpeg/files_ per garantire la persistenza. Espone, poi, i contenuti salvati, in particolare il manifest e i relativi segmenti, all'indirizzo:
+### Server Origin (nginx-server-origin)
+Il server Origin è gestito con Nginx _(nome del container: **nginx-server-origin**)_, riceve la richiesta PUT da FFmpeg all'indirizzo _http://127.0.0.1:80/upload/_ e salva i chunk ed il manifest nella cartella _/nginx-server-origin/chunks per garantire la persistenza. Espone, poi, i contenuti salvati, in particolare il manifest e i relativi segmenti, all'indirizzo:
 _http://127.0.0.1:80/live.mpd_.
 Nel compose si copia il file di configurazione e si condivide la cartella files con le segenti righe.
 ```docker
     volumes:
-      - ./srvffmpeg/nginx.conf:/etc/nginx/conf.d/default.conf:ro
-      - ./srvffmpeg/files:/usr/share/nginx/html:rw
+      - ./nginx-server-origin/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx-server-origin/chunks:/usr/share/nginx/html:rw
 ```
 Il server è mappato sulla porta 80 sia interna che esterna
 ### Player (nginx-videojs)
-Il player video viene reso disponibile ai client tramite il container _**nginx-videojs**_, che espone, sempre attraverso Nginx, i file della compilazione Node.js presenti nella cartella /dist, condivisa con il container _videojs_ (in cui avviene la compilazione stessa, vedi in seguito).
+Il player video viene reso disponibile ai client tramite il container _**nginx-videojs**_, che espone, sempre attraverso Nginx, i file della compilazione Node.js presenti nella cartella ./videojs/dist, condivisa con il container _videojs_ (in cui avviene la compilazione stessa, vedi in seguito).
 La cartella _dist_ viene montate nella posizione _/usr/share/nginx/html_:
 ```docker
     volumes:
-      - ./dist:/usr/share/nginx/html
+      - ./videojs/dist:/usr/share/nginx/html
 ```
 L'indirizzo a cui è raggiungibile è http://127.0.0.1:8080
 e mappa la porta 8080 interna alla 8080 esterna.
 ### Compilazione del player Node.js (videojs)
-Il progetto Node.js è contenuto e compilato nel container _**videojs**_. Attraverso il seguente comando nel file compose, il progetto viene compilato nella cartella output e il contenuto è salvato in maniera permanente nella cartella _dist_.
+Il progetto Node.js è contenuto e compilato nel container _**videojs**_. Attraverso il seguente comando nel file compose, il progetto viene compilato nella cartella output e il contenuto è salvato in maniera permanente nella cartella _./videojs/dist_.
 ```docker
     volumes:
-      - ./dist:/output 
+      - ./videojs/dist:/output 
     command: sh -c "npm install && npm run build && cp -r /app/* /output/"
 ```
-![RAPPRESENTAZIONE GRAFICA DEL FLUSSO](./pipeline.jpg)
+![RAPPRESENTAZIONE GRAFICA DEL FLUSSO](./Foto README/pipeline.jpg)
 
 ## Installazione 
 ```bash
@@ -73,6 +77,10 @@ videojs-1 exited with code 0
 2) Un errore comune nella pipeline è che il server nginx-ffmpeg non riesca a salvare i chunk inviati da FFmpeg con metodo PUT. Errore 500 nel log verbose di docker. Questo è perchè bisogna settare i **permessi di scrittura** e lettura per la cartella srvffmpeg/files dove vengono salvati in maniera persistente i chunk.
 ```bash
 usr@host: ~/path/videojs-ll-metrics/srvffmpeg$ chmod 766 files 
+```
+3) In caso di errore nell'avvio dello script ffmpeg assicurarsi che la posizione dell'installazione standard di ffmpeg su ubuntu se viene compilato, in caso modificare la riga 21 con la posizione corretta:
+ ```bash
+cd ~/ffmpeg_sources/ffmpeg && \
 ```
 ## Credits
 Il server che salva e serve i frammenti ffmpeg fa uso di [docker-nginx-dav-ext-module](https://github.com/camptocamp/docker-nginx-dav-ext-module)
@@ -92,6 +100,7 @@ Le due istanze di Chrome sono accessibili via VNC agli indirizzi:
 chrome1:  https://127.0.0.1:7000
 chrome2:  https://127.0.0.1:8000
 (le porte esterne mappano la porta interna al docker 6901)
+Le configurazioni con il compose per lanciare i due container sono contenuti nella cartella _./AMBIENTE TEST_
 ### CREDENZIALI CONNESSIONE A VNC
 User : kasm_user<br>
 Password: password
@@ -120,4 +129,4 @@ Viene usato `tc` (Traffic Control) per:
 
 Questa funzione è chiamata ciclicamente dallo script per alternare la banda tra 5mbit e 3mbit ogni 30 secondi, permettendo test comparativi affidabili tra due ambienti (es. due browser/container) con lo stesso profilo di rete.
 Cambiando le regole dello script tc si possono impostare profili di rete differenti.<br>
-![RAPPRESENTAZIONE GRAFICA DELL'AMBIENTE DI TEST](./test.jpg)
+![RAPPRESENTAZIONE GRAFICA DELL'AMBIENTE DI TEST](./Foto README/test.jpg)
