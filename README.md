@@ -88,11 +88,11 @@ Il server che salva e serve i frammenti ffmpeg fa uso di [docker-nginx-dav-ext-m
 # TEST
 È stato implementato un ambiente di test, nella cartella TEST, per confrontare due diversi algoritmi di Adaptive Bitrate (ABR), risolvendo il problema di dover garantire condizioni di rete identiche e dando la possibilità di modificare i profili di rete a proprio piacimento. È stata adottata la seguente soluzione:
 ## chrome1 e chrome2
-Sono stati configurati due container Docker basati sull’immagine kasmweb/chrome, entrambi collegati alla rete di nome "rete_kasm".
+Sono stati configurati due container Docker basati sull’immagine kasmweb/chrome, entrambi collegati alla rete di nome "ambiente_test_rete_kasm".
 All’interno della cartella _Desktop_ di ciascun container è presente uno script che utilizza tc per impostare lo stesso profilo di rete, mantenendolo sincronizzato tra i due ambienti, e il suo _log.txt_.
 I container chrome1 e chrome2 permettono l'esecuzione del browser chrome e la riproduzione di contenuti dal player, dopo aver incluso il container del player stesso nella rete:
 ```bash
-docker network connect rete_kasm videojs
+docker network connect ambiente_test_rete_kasm videojs
 ``` 
 [controllare i nomi da docker ps]
 
@@ -100,14 +100,15 @@ Le due istanze di Chrome sono accessibili via VNC agli indirizzi:
 chrome1:  https://127.0.0.1:7000
 chrome2:  https://127.0.0.1:8000
 (le porte esterne mappano la porta interna al docker 6901)
-Le configurazioni con il compose per lanciare i due container sono contenuti nella cartella _./AMBIENTE TEST_
+Le configurazioni con il compose per lanciare i due container sono contenuti nella cartella _./AMBIENTE\_TEST_.
+Nella stessa cartella è possibile trovare uno script bash per automatizzare anche la creazione della rete con il container del player.
 ### CREDENZIALI CONNESSIONE A VNC
 User : kasm_user<br>
 Password: password
 ### TEST PLAYER
 Per ottenere l’indirizzo IP del container videojs (che espone il servizio del player sulla porta 8080), , dopo averlo aggiunto alla rete, eseguire:
  ```bash
-docker network inspect rete_kasm
+docker network inspect ambiente_test_rete_kasm
 ``` 
 Una volta individuato l’IP, è possibile accedere al player da browser al player tramite:
 http://<IP>:8080
@@ -130,3 +131,5 @@ Viene usato `tc` (Traffic Control) per:
 Questa funzione è chiamata ciclicamente dallo script per alternare la banda tra 5mbit e 3mbit ogni 30 secondi, permettendo test comparativi affidabili tra due ambienti (es. due browser/container) con lo stesso profilo di rete.
 Cambiando le regole dello script tc si possono impostare profili di rete differenti.<br>
 ![RAPPRESENTAZIONE GRAFICA DELL'AMBIENTE DI TEST](./Foto_README/test.jpg)
+# DEBUG SCRIPTS
+Sono stati aggiunti nella cartella /debug_scripts gli scripts per lanciare sngolarmente i container e attivare il sistema di logging.
