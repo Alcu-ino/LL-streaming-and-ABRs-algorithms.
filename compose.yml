@@ -1,12 +1,13 @@
 services:
   # Servizio per il build di Video.js
+#COMMAND NON NECESSARIO SE AVVI PRIMA SH!
   videojs:
     build:
       context: ./videojs
       dockerfile: Dockerfile.node
     volumes:
-      - ./videojs/dist:/output 
-    command: sh -c "npm install && npm run build && cp -r /app/* /output/"
+      - ./videojs/dist:/output     
+#    command: sh -c "npm install && npm run build && cp -r /app/* /output/"
     # Condivide l'output del build con l'host
   # Servizio Nginx player
   nginx-videojs:
