@@ -27,7 +27,7 @@ limit_banda(){
   local DOWN=$1
   local UP=$2
   run_tc tc qdisc del dev ifb0 root 2>/dev/null
-  run_tc tc qdisc add dev ifb0 root handle 1: htb default 10
+  run_tc tc qdisc add dev ifb0 root handle 1: htb default 1
   run_tc tc class add dev ifb0 parent 1: classid 1:1 htb rate "$DOWN" ceil "$UP"
   run_tc tc qdisc add dev ifb0 parent 1:1 handle 10: netem delay "$DELAY" loss "$LOSS" 
 }
