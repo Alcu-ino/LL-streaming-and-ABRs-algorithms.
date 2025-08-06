@@ -44,7 +44,9 @@ Nel compose si copia il file di configurazione e si condivide la cartella files 
       - ./nginx-server-origin/nginx.conf:/etc/nginx/conf.d/default.conf:ro
       - ./nginx-server-origin/chunks:/usr/share/nginx/html:rw
 ```
-Il server è mappato sulla porta 80 sia interna che esterna
+Il server è mappato sulla porta 80 sia interna che esterna.
+L'indirizzo a cui è raggiungibile è http://127.0.0.1:80
+La configurazione del server nginx di questa componente della pipeline è messa in pratica attraverso una versione di alpine compilata con l'aggiunta dell'estensione _dav-module_ per permettere il salvataggio dei chunk in maniera non bufferizzata direttamente sul disco, con protocollo dav.
 ### Player (nginx-videojs)
 Il player video viene reso disponibile ai client tramite il container _**nginx-videojs**_, che espone, sempre attraverso Nginx, i file della compilazione Node.js presenti nella cartella ./videojs/dist, condivisa con il container _videojs_ (in cui avviene la compilazione stessa, vedi in seguito).
 La cartella _dist_ viene montate nella posizione _/usr/share/nginx/html_:
@@ -54,6 +56,7 @@ La cartella _dist_ viene montate nella posizione _/usr/share/nginx/html_:
 ```
 L'indirizzo a cui è raggiungibile è http://127.0.0.1:8080
 e mappa la porta 8080 interna alla 8080 esterna.
+A differenza del server origin il player è esposto attraverso una versione nginx-alpine semplice.
 ### Compilazione del player Node.js (videojs)
 Il progetto Node.js è contenuto e compilato nel container _**videojs**_. Attraverso il seguente comando nel file compose, il progetto viene compilato nella cartella output e il contenuto è salvato in maniera permanente nella cartella _./videojs/dist_.
 ```docker
