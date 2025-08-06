@@ -17,6 +17,8 @@ services:
     restart: unless-stopped
     volumes:
       - ./profilo_banda_docker.sh:/home/kasm-user/Desktop/profilo_banda_docker.sh
+      - /lib/modules:/lib/modules
+
     entrypoint: []
     command: ["bash", "-c", "/home/kasm-user/Desktop/profilo_banda_docker.sh & exec /dockerstartup/vnc_startup.sh"]
 
@@ -38,6 +40,7 @@ services:
     restart: unless-stopped
     volumes:
       - ./profilo_banda_docker.sh:/home/kasm-user/Desktop/profilo_banda_docker.sh
+      - /lib/modules:/lib/modules
     entrypoint: []
     command: ["bash", "-c", "/home/kasm-user/Desktop/profilo_banda_docker.sh & exec /dockerstartup/vnc_startup.sh"]
 

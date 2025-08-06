@@ -116,6 +116,11 @@ docker network inspect ambiente_test_rete_kasm
 Una volta individuato l’IP, è possibile accedere al player da browser al player tramite:
 http://<IP>:8080
 ### SCRIPT TC
+Per far funzionare lo script assicurarsi con il seguente comando che l'interfaccia il modulo dell'interfaccia ifb sia attivo sul computer host:
+```bash
+sudo modprobe ifb
+
+```
 All'interno dello script è presente la funzione `limit_banda()`, utilizzata per applicare un profilo di rete simulato su tutte le interfacce disponibili (escluse le interfacce `lo`).
 
 La funzione accetta un parametro, ovvero il limite di banda da applicare (es. `5mbit`, `3mbit`, ecc.), e imposta su ciascuna interfaccia:
