@@ -95,7 +95,7 @@ Sono stati configurati due container Docker basati sull’immagine kasmweb/chrom
 All’interno della cartella _Desktop_ di ciascun container è presente uno script che utilizza tc per impostare lo stesso profilo di rete, mantenendolo sincronizzato tra i due ambienti, e il suo _log.txt_.
 I container chrome1 e chrome2 permettono l'esecuzione del browser chrome e la riproduzione di contenuti dal player, dopo aver incluso il container del player stesso nella rete:
 ```bash
-docker network connect ambiente_test_rete_kasm videojs
+docker network connect ambiente_test_rete_kasm videojs-ll-metrics-nginx-videojs-1
 ``` 
 [controllare i nomi da docker ps]
 
