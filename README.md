@@ -105,6 +105,7 @@ chrome2:  https://127.0.0.1:8000
 (le porte esterne mappano la porta interna al docker 6901)
 Le configurazioni con il compose per lanciare i due container sono contenuti nella cartella _./AMBIENTE\_TEST_.
 Nella stessa cartella è possibile trovare uno script bash per automatizzare anche la creazione della rete con il container del player.
+Nel compose si può notare che è condivisa ai due container la cartella /lib/modules della macchina host ed è montata alla posizione /lib/modules del container. Questo permette di condividere i moduli per l'utilizzo dell'interfaccia IFB (/lib/modules/6.14.0-27-generic/kernel/drivers/net/ifb.ko.zst).
 ### CREDENZIALI CONNESSIONE A VNC
 User : kasm_user<br>
 Password: password
