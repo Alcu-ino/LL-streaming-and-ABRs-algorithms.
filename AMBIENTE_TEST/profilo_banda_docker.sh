@@ -1,6 +1,6 @@
 #!/bin/bash
-DELAY="55ms"
-LOSS="5%"
+DELAY="40ms"
+LOSS="0%"
 IFACES=$(ip -o link show | awk -F': ' '{print $2}' | grep -v '^lo$' | sed 's/@.*//')
 
 log() {
