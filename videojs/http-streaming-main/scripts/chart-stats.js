@@ -1,6 +1,7 @@
 import { getSRR } from './srr.js';
 let bufferChart = null;
 let updateInterval = null;
+let time = Date.now()/1000;
 //funzione definizione label grafico e legenda
 export function initChart() {
     const ctx = document.getElementById('grafico').getContext('2d');
@@ -49,6 +50,7 @@ export function updateChartData() {
         const currentTime = player.currentTime();
         const buffered = player.buffered();
         const seekable = player.seekable();        
+        const now = Date.now()/1000;
         let delay = 0;
         let liveEdge = 0;
         let bufferTime = 0;
@@ -61,7 +63,7 @@ export function updateChartData() {
             bufferTime = buffered.end(buffered.length-1) - currentTime;
         }
         // può essere negativo quando va in rebuffering, quindi in realtà buffer nullo
-        bufferChart.data.labels.push(currentTime);
+        bufferChart.data.labels.push((now-time).toFixed(2));
         bufferChart.data.datasets[0].data.push(bufferTime);
 	//prende bandwidth stimata e bitrate direttamente dal manifest (su alcuni manifest settati male ES rai non c'è dichiarazione del bitrate) 
         if (playlist && playlist.attributes) {
