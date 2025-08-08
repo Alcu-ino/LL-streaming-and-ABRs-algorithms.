@@ -1,7 +1,7 @@
 #!/bin/bash
 DELAY="40ms"
 LOSS="0%"
-IFACES=$(ip -o link show | awk -F': ' '{print $2}' | sed 's/@.*//')
+IFACES=$(ip -o link show | awk -F': ' '{print $2}' | grep -v '^lo$' | sed 's/@.*//')
 
 log() {
   echo "[$(date '+%Y-%m-%d %H:%M:%S')] $1"
@@ -41,12 +41,12 @@ redirect_banda
 
 while true; do
 
-  log "Imposto banda a 5mbit"
-  limit_banda "4.9mbit" "5.1mbit"
+  log "Imposto banda a 4mbit"
+  limit_banda "4mbit" "4mbit"
   log "Attesa 30 secondi"
   sleep 30
-  log "Imposto banda a 3mbit"
-  limit_banda "2.8mbit" "3mbit"
+  log "Imposto banda a 2.5mbit"
+  limit_banda "1mbit" "2.5mbit"
   log "Attesa 30 secondi"
   sleep 30
 done
