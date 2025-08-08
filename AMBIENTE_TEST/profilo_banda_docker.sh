@@ -28,8 +28,8 @@ limit_banda(){
   local UP=$2
   run_tc tc qdisc del dev ifb0 root 2>/dev/null
   run_tc tc qdisc add dev ifb0 root handle 1: htb default 1
-  run_tc tc class add dev ifb0 parent 1: classid 1:1 htb rate "$DOWN" ceil "$UP" qunatum 1500
-  run_tc tc qdisc add dev ifb0 parent 1:1 handle 10: netem delay "$DELAY" loss "$LOSS" qunatum 1500
+  run_tc tc class add dev ifb0 parent 1: classid 1:1 htb rate "$DOWN" ceil "$UP" quantum 1500
+  run_tc tc qdisc add dev ifb0 parent 1:1 handle 10: netem delay "$DELAY" loss "$LOSS" 
 }
 
 log "=== Avvio script limitatore banda ==="
@@ -42,11 +42,11 @@ redirect_banda
 while true; do
 
   log "Imposto banda a 5mbit"
-  limit_banda "4.5bit" "5.5mbit"
+  limit_banda "4.9mbit" "5.1mbit"
   log "Attesa 30 secondi"
   sleep 30
   log "Imposto banda a 3mbit"
-  limit_banda "2.5mbit" "3.5mbit"
+  limit_banda "2.8mbit" "3mbit"
   log "Attesa 30 secondi"
   sleep 30
 done

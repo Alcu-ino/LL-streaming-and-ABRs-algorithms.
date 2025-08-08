@@ -4,13 +4,13 @@ import numpy as np
 
 
 # ---------- ELASTIC ----------
-df1 = pd.read_csv('./AMBIENTE_TEST/video_stats_elastic 2.csv')
+df1 = pd.read_csv('./AMBIENTE_TEST/datiChrome2/video_stats (1).csv')
 bitrateRete1 = df1[" Bitrate Download (kbps)"]
 bitrateVideo1 = df1[" Bitrate Video (kbps)"]
 delay1 = df1[" Delay (s)"]
 
 # ---------- DYNAMIC ----------
-df2 = pd.read_csv('./AMBIENTE_TEST/video_stats_dynamic 2.csv')
+df2 = pd.read_csv('./AMBIENTE_TEST/datiChrome1/video_stats (1).csv')
 bitrateRete2 = df2[" Bitrate Download (kbps)"]
 bitrateVideo2 = df2[" Bitrate Video (kbps)"]
 delay2 = df2[" Delay (s)"]
@@ -22,27 +22,28 @@ tempo2 = df2["Tempo"] - df2["Tempo"].iloc[0]
 fig, axs = plt.subplots(4, 2, figsize=(14, 12))
 fig.suptitle('Analisi Video - Elastic vs Dynamic', fontsize=16)
 
+
 # --- ELASTIC ---
-axs[0, 0].plot(tempo1, bitrateRete1)
+axs[0, 0].plot(tempo1[13:40], bitrateRete1[13:40])
 axs[0, 0].set_title('STIMA RETE ELASTIC')
 axs[0, 0].set_xlabel('tempo (s)')
 axs[0, 0].set_ylabel('bitrate (kbps)')
 axs[0, 0].grid(True)
 
-axs[1, 0].plot(tempo1, bitrateVideo1)
+axs[1, 0].plot(tempo1[13:40], bitrateVideo1[13:40])
 axs[1, 0].set_title("QUALITA' VIDEO ELASTIC")
 axs[1, 0].set_xlabel('tempo (s)')
 axs[1, 0].set_ylabel('bitrate (kbps)')
 axs[1, 0].grid(True)
 
-axs[2, 0].plot(tempo1, delay1)
+axs[2, 0].plot(tempo1[13:40], delay1[13:40])
 axs[2, 0].set_title("DELAY ELASTIC")
 axs[2, 0].set_xlabel('tempo (s)')
 axs[2, 0].set_ylabel('ritardo (s)')
 axs[2, 0].grid(True)
 
-axs[3, 0].plot(tempo1, bitrateRete1, label='rete')
-axs[3, 0].plot(tempo1, bitrateVideo1, label='video')
+axs[3, 0].plot(tempo1[13:40], bitrateRete1[13:40], label='rete')
+axs[3, 0].plot(tempo1[13:40], bitrateVideo1[13:40], label='video')
 axs[3, 0].set_title("CONFRONTO ELASTIC")
 axs[3, 0].set_xlabel('tempo (s)')
 axs[3, 0].set_ylabel('bitrate (kbps)')
@@ -50,26 +51,26 @@ axs[3, 0].legend()
 axs[3, 0].grid(True)
 
 # --- DYNAMIC ---
-axs[0, 1].plot(tempo2, bitrateRete2)
+axs[0, 1].plot(tempo2[13:40], bitrateRete2[13:40])
 axs[0, 1].set_title('STIMA RETE DYNAMIC')
 axs[0, 1].set_xlabel('tempo (s)')
 axs[0, 1].set_ylabel('bitrate (kbps)')
 axs[0, 1].grid(True)
 
-axs[1, 1].plot(tempo2, bitrateVideo2)
+axs[1, 1].plot(tempo2[13:40], bitrateVideo2[13:40])
 axs[1, 1].set_title("QUALITA' VIDEO DYNAMIC")
 axs[1, 1].set_xlabel('tempo (s)')
 axs[1, 1].set_ylabel('bitrate (kbps)')
 axs[1, 1].grid(True)
 
-axs[2, 1].plot(tempo2, delay2)
+axs[2, 1].plot(tempo2[13:40], delay2[13:40])
 axs[2, 1].set_title("DELAY DYNAMIC")
 axs[2, 1].set_xlabel('tempo (s)')
 axs[2, 1].set_ylabel('ritardo (s)')
 axs[2, 1].grid(True)
 
-axs[3, 1].plot(tempo2, bitrateRete2, label='rete')
-axs[3, 1].plot(tempo2, bitrateVideo2, label='video')
+axs[3, 1].plot(tempo2[13:40], bitrateRete2[13:40], label='rete')
+axs[3, 1].plot(tempo2[13:40], bitrateVideo2[13:40], label='video')
 axs[3, 1].set_title("CONFRONTO DYNAMIC")
 axs[3, 1].set_xlabel('tempo (s)')
 axs[3, 1].set_ylabel('bitrate (kbps)')
