@@ -1,5 +1,6 @@
 services:
   chrome1:
+    cpuset: "0,1,2,3"
     user: root
     image: kasmweb/chrome:1.17.0
     container_name: chrome1
@@ -19,11 +20,12 @@ services:
       - ./profilo_banda_docker.sh:/home/kasm-user/Desktop/profilo_banda_docker.sh
       - ./datiChrome1:/home/kasm-user/Downloads/
       - /lib/modules:/lib/modules
-
     entrypoint: []
     command: ["bash", "-c", "/home/kasm-user/Desktop/profilo_banda_docker.sh & exec /dockerstartup/vnc_startup.sh"]
+    runtime: nvidia
 
   chrome2:
+    cpuset: "4,5,6,7"
     user: root
     image: kasmweb/chrome:1.17.0
     container_name: chrome2
@@ -45,6 +47,7 @@ services:
       - /lib/modules:/lib/modules
     entrypoint: []
     command: ["bash", "-c", "/home/kasm-user/Desktop/profilo_banda_docker.sh & exec /dockerstartup/vnc_startup.sh"]
+    runtime: nvidia
 
 networks:
   rete_kasm:
