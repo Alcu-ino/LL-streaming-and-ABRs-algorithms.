@@ -11,7 +11,7 @@ services:
       - "7000:6901"
     environment:
       - VNC_PW=password
-    shm_size: 512m
+    shm_size: 6144m
     stdin_open: true
     tty: true
     restart: unless-stopped
@@ -34,7 +34,7 @@ services:
       - "8000:6901"
     environment:
       - VNC_PW=password
-    shm_size: 512m
+    shm_size: 6144m
     stdin_open: true
     tty: true
     restart: unless-stopped
