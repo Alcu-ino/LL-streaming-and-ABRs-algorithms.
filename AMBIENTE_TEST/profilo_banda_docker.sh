@@ -41,12 +41,12 @@ redirect_banda
 
 while true; do
 
-  log "Imposto banda a 4mbit"
-  limit_banda "4mbit" "4mbit"
+  log "Imposto banda a 5mbit"
+  limit_banda "5mbit" "5mbit"
   log "Attesa 30 secondi"
   sleep 30
-  log "Imposto banda a 2.5mbit"
-  limit_banda "1mbit" "2.5mbit"
+  log "Imposto banda a 3mbit"
+  limit_banda "3mbit" "3mbit"
   log "Attesa 30 secondi"
   sleep 30
 done

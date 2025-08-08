@@ -16,33 +16,52 @@ delay2 = df2[" Delay (s)"]
 #---------- LETTURA TEMPI E TRASLAZIONE ----------
 tempo1 = df1["Tempo"] - df1["Tempo"].iloc[0]
 tempo2 = df2["Tempo"] - df2["Tempo"].iloc[0]
+#---------- PULIZIA DATI con z-score robusto (quante dev std distante) ----------> avevo troppa dispersione per regole gaussiane
+medianaRete1 = np.median(bitrateRete1)
+madRete1 = np.median(np.abs(bitrateRete1 - medianaRete1))
+medianaRete2 = np.median(bitrateRete2)
+madRete2 = np.median(np.abs(bitrateRete2 - medianaRete2))
+# Z-score robusto
+z_score1 = 0.6745 * (bitrateRete1 - medianaRete1) / madRete1
+z_score2 = 0.6745 * (bitrateRete2 - medianaRete2) / madRete2
+# Trova outlier con soglia > 3.5
+outlier1 = np.abs(z_score1) > 3.5
+outlier2 = np.abs(z_score2) > 3.5
+bitrateRete1 = bitrateRete1[~outlier1]
+bitrateVideo1 = bitrateVideo1[~outlier1]
+delay1 = delay1[~outlier1]
+tempo1 = tempo1[~outlier1]
 
+bitrateRete2 = bitrateRete2[~outlier2]
+bitrateVideo2 = bitrateVideo2[~outlier2]
+delay2 = delay2[~outlier2]
+tempo2 = tempo2[~outlier2]
 # ---------- CREATE SUBPLOTS ----------
 fig, axs = plt.subplots(4, 2, figsize=(14, 12))
 fig.suptitle('Analisi Video - Elastic vs Dynamic', fontsize=16)
 
 
 # --- ELASTIC ---
-axs[0, 0].plot(tempo1[80:160], bitrateRete1[80:160])
+axs[0, 0].plot(tempo1, bitrateRete1)
 axs[0, 0].set_title('STIMA RETE ELASTIC')
 axs[0, 0].set_xlabel('tempo (s)')
 axs[0, 0].set_ylabel('bitrate (kbps)')
 axs[0, 0].grid(True)
 
-axs[1, 0].plot(tempo1[80:160], bitrateVideo1[80:160])
+axs[1, 0].plot(tempo1, bitrateVideo1)
 axs[1, 0].set_title("QUALITA' VIDEO ELASTIC")
 axs[1, 0].set_xlabel('tempo (s)')
 axs[1, 0].set_ylabel('bitrate (kbps)')
 axs[1, 0].grid(True)
 
-axs[2, 0].plot(tempo1[80:160], delay1[80:160])
+axs[2, 0].plot(tempo1, delay1)
 axs[2, 0].set_title("DELAY ELASTIC")
 axs[2, 0].set_xlabel('tempo (s)')
 axs[2, 0].set_ylabel('ritardo (s)')
 axs[2, 0].grid(True)
 
-axs[3, 0].plot(tempo1[80:160], bitrateRete1[80:160], label='rete')
-axs[3, 0].plot(tempo1[80:160], bitrateVideo1[80:160], label='video')
+axs[3, 0].plot(tempo1, bitrateRete1, label='rete')
+axs[3, 0].plot(tempo1, bitrateVideo1, label='video')
 axs[3, 0].set_title("CONFRONTO ELASTIC")
 axs[3, 0].set_xlabel('tempo (s)')
 axs[3, 0].set_ylabel('bitrate (kbps)')
@@ -50,26 +69,26 @@ axs[3, 0].legend()
 axs[3, 0].grid(True)
 
 # --- DYNAMIC ---
-axs[0, 1].plot(tempo2[80:160], bitrateRete2[80:160])
+axs[0, 1].plot(tempo2, bitrateRete2)
 axs[0, 1].set_title('STIMA RETE DYNAMIC')
 axs[0, 1].set_xlabel('tempo (s)')
 axs[0, 1].set_ylabel('bitrate (kbps)')
 axs[0, 1].grid(True)
 
-axs[1, 1].plot(tempo2[80:160], bitrateVideo2[80:160])
+axs[1, 1].plot(tempo2, bitrateVideo2)
 axs[1, 1].set_title("QUALITA' VIDEO DYNAMIC")
 axs[1, 1].set_xlabel('tempo (s)')
 axs[1, 1].set_ylabel('bitrate (kbps)')
 axs[1, 1].grid(True)
 
-axs[2, 1].plot(tempo2[80:160], delay2[80:160])
+axs[2, 1].plot(tempo2, delay2)
 axs[2, 1].set_title("DELAY DYNAMIC")
 axs[2, 1].set_xlabel('tempo (s)')
 axs[2, 1].set_ylabel('ritardo (s)')
 axs[2, 1].grid(True)
 
-axs[3, 1].plot(tempo2[80:160], bitrateRete2[80:160], label='rete')
-axs[3, 1].plot(tempo2[80:160], bitrateVideo2[80:160], label='video')
+axs[3, 1].plot(tempo2, bitrateRete2, label='rete')
+axs[3, 1].plot(tempo2, bitrateVideo2, label='video')
 axs[3, 1].set_title("CONFRONTO DYNAMIC")
 axs[3, 1].set_xlabel('tempo (s)')
 axs[3, 1].set_ylabel('bitrate (kbps)')
@@ -80,4 +99,37 @@ axs[3, 1].grid(True)
 plt.tight_layout(rect=[0, 0.03, 1, 0.95])
 plt.show()
 
-print(np.mean(bitrateRete1), np.mean(bitrateRete2))
+print("DYNAMIC")
+mediaRete1 = np.mean(bitrateRete1)
+mediaVideo1 = np.mean(bitrateVideo1)
+mediaDelay1 = np.mean(delay1)
+
+sigmaRete1 = np.std(bitrateRete1)
+sigmaVideo1 = np.std(bitrateVideo1)
+sigmaDelay1 = np.std(delay1)
+
+print("Media banda stimata: ", mediaRete1)
+print("Media livello riproduzione: ", mediaVideo1)
+print("Media delay: ", mediaDelay1)
+
+print("sigma banda: ", sigmaRete1)
+print("sigma video: ", sigmaVideo1)
+print("sigma delay: ", sigmaDelay1)
+
+
+print("ELASTIC")
+mediaRete2 = np.mean(bitrateRete2)
+mediaVideo2 = np.mean(bitrateVideo2)
+mediaDelay2 = np.mean(delay2)
+
+sigmaRete2 = np.std(bitrateRete2)
+sigmaVideo2 = np.std(bitrateVideo2)
+sigmaDelay2 = np.std(delay2)
+
+print("Media banda stimata: ", mediaRete2)
+print("Media livello riproduzione: ", mediaVideo2)
+print("Media delay: ", mediaDelay2)
+
+print("sigma banda: ", sigmaRete2)
+print("sigma video: ", sigmaVideo2)
+print("sigma delay: ", sigmaDelay2)
