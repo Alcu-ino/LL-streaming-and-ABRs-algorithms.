@@ -1,7 +1,7 @@
 #!/bin/bash
 DELAY="40ms"
 LOSS="0%"
-IFACES=$(ip -o link show | awk -F': ' '{print $2}' | grep -v '^lo$' | sed 's/@.*//')
+IFACES=$(ip -o link show | awk -F': ' '{print $2}' | sed 's/@.*//')
 
 log() {
   echo "[$(date '+%Y-%m-%d %H:%M:%S')] $1"
