@@ -110,7 +110,7 @@ Per L'esfiltrazione dei dati sono state montate le cartelle di Download dei due 
 User : kasm_user<br>
 Password: password
 ### TEST PLAYER
-Per ottenere l’indirizzo IP del container videojs (che espone il servizio del player sulla porta 8080), , dopo averlo aggiunto alla rete, eseguire:
+Per ottenere l’indirizzo IP del container videojs (che espone il servizio del player sulla porta 8080), dopo averlo aggiunto alla rete, eseguire:
  ```bash
 docker network inspect ambiente_test_rete_kasm
 ``` 
@@ -140,7 +140,8 @@ Viene usato `tc` (Traffic Control) per:
 Questa funzione è chiamata ciclicamente dallo script per alternare la banda tra 5mbit e 3mbit ogni 30 secondi, permettendo test comparativi affidabili tra due ambienti (es. due browser/container) con lo stesso profilo di rete.
 Cambiando le regole dello script tc si possono impostare profili di rete differenti.<br>
 ![RAPPRESENTAZIONE GRAFICA DELL'AMBIENTE DI TEST](./Foto_README/test.jpg).
-Nello script tc è possibile selezionare dei profili di rete, presi e adattati dalla [acm-mmsys-2020-grand-challenge](https://github.com/twitchtv/acm-mmsys-2020-grand-challenge/blob/master/fast-network-patterns.js). Per fare ciò basta cambiare i valori delle variabili PROFILE_TYPE, con il nome di profilo selezionato, PROFILE_FILE, con la path assoluta del file in cui si trova il profilo.
+Nello script tc è possibile selezionare dei profili di rete, presi e adattati dalla [acm-mmsys-2020-grand-challenge](https://github.com/twitchtv/acm-mmsys-2020-grand-challenge/blob/master/fast-network-patterns.js). I profili sono stati modificati calcolando un incremento lineare dei dati di velocità della rete. Più nello specifico si è stimato euristicamente un 0.4 mbit per il caricamento delle risorse della pagina, e altre attività del container, e si è calcolata una differenza tra 0.7 mbit (minimo valore della qualità in cui i frame video usati per il test sono codificati) e il minimo valore di velocità presente nel profilo selezionato. La somma dei due numeri è pari al coefficiente di incremento usato per le velocità.
+Per fare ciò basta cambiare i valori delle variabili PROFILE_TYPE, con il nome di profilo selezionato, PROFILE_FILE, con la path assoluta del file in cui si trova il profilo.
 ### grafici.py
 I dati salvati nelle cartelle datiChrome1 e datiChrome2 vengono direttamente elaborati dal file grafici.py. Nel file si implementa una pulizia dei dati tramite maschera outlier, calcolata con Z-score robusto, e il plot dei dati raccolti nel test.
 # DEBUG SCRIPTS
