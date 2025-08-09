@@ -11,25 +11,13 @@ Video.js è un web player open source che supporta e permette la riproduzione de
 ## Pipeline
 ## 📦 Contenitori Docker – Descrizione, I/O e Porte
 
-| **Nome Container**   | **Ruolo**                                                                 | **Porte esposte** | **Input**                                                                                  | **Output**                                                                                         |
-|----------------------|---------------------------------------------------------------------------|-------------------|---------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------|
-| `nginx-server-origin`      | Server **Origin**: salva e serve manifest e segmenti video (DASH)         | `80:80`           |
-* Richieste HTTP PUT da FFmpeg (`.mpd` + `.m4s`) 
-* Copie via volume dei chunk richiesti nella cartella `/chunks` | Esposizione via HTTP dei file su: `http://127.0.0.1:80/`                                   |
-| `videojs`            | Contenitore di **build** del player Video.js                              | _Nessuna_         | Codice sorgente player; dipendenze `npm`                                                  | Player compilato (`index.html`, JS, grafici ecc.) copiato in `./videojs/dist` (via volume `./videojs/dist:/output`) |
-| `nginx-videojs`      | Server **frontend**: serve il player Video.js compilato                   | `8080:8080`       | Contenuto statico del player (montato da `./videojs/dist`)                                           | Player accessibile via browser su `http://127.0.0.1:8080`                                           |
-| `chrome1`            | Browser **Chrome** controllato via VNC per test ABR                       | `7000:6901`       | 
-* Script `tc` per limitazione banda e latenza
-* Accesso al player tramite IP container
-* Abilitato calcolo gpu tramite _runtime: nvidia_
-* Condivisi profili di rete per script tc       | Log file rete (`log.txt`); Comportamento ABR osservabile via interfaccia VNC                    |
-| `chrome2`            | Seconda istanza browser **Chrome** (parallela per test comparativi ABR)   | `8000:6901`       | 
-* Stesso profilo `tc` di `chrome1`
-* Accesso al player tramite IP container
-* Abilitato calcolo gpu tramite _runtime: nvidia_
-* Condivisi profili di rete per script tc                | Log file rete (`log.txt`); Comportamento ABR osservabile via interfaccia VNC                    |
-
----
+| **Nome Container**      | **Ruolo**                                           | **Porte esposte** | **Input**                                                                                          | **Output**                                                   |
+|-------------------------|----------------------------------------------------|-------------------|--------------------------------------------------------------------------------------------------|--------------------------------------------------------------|
+| `nginx-server-origin`    | Server **Origin**: salva e serve manifest e segmenti video (DASH) | `80:80`           | - Richieste HTTP PUT da FFmpeg (`.mpd` + `.m4s`)<br>- Copie via volume nella cartella `/chunks` | Esposizione via HTTP dei file su: `http://127.0.0.1:80/`     |
+| `videojs`               | Contenitore di **build** del player Video.js       | _Nessuna_         | Codice sorgente player; dipendenze `npm`                                                          | Player compilato (`index.html`, JS, grafici ecc.) in `./videojs/dist` (via volume) |
+| `nginx-videojs`         | Server **frontend**: serve il player Video.js       | `8080:8080`       | Contenuto statico del player (montato da `./videojs/dist`)                                        | Player accessibile via browser su `http://127.0.0.1:8080`    |
+| `chrome1`               | Browser **Chrome** controllato via VNC per test ABR | `7000:6901`       | - Script `tc` per limitazione banda e latenza<br>- Accesso al player tramite IP container<br>- Abilitato calcolo gpu tramite _runtime: nvidia_<br>- Condivisi profili di rete per script tc | Log file rete (`log.txt`); comportamento ABR osservabile via interfaccia VNC |
+| `chrome2`               | Seconda istanza browser **Chrome** (parallela per test comparativi ABR) | `8000:6901`       | - Stesso profilo `tc` di `chrome1`<br>- Accesso al player tramite IP container<br>- Abilitato calcolo gpu tramite _runtime: nvidia_<br>- Condivisi profili di rete per script tc | Log file rete (`log.txt`); comportamento ABR osservabile via interfaccia VNC |
 
 ## 🎥 Script e Componenti Esterni
 
