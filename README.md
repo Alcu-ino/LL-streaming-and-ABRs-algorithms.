@@ -67,15 +67,85 @@ Il progetto Node.js è contenuto e compilato nel container _**videojs**_. Attrav
 ![RAPPRESENTAZIONE GRAFICA DEL FLUSSO](./Foto_README/pipeline.jpg)
 
 ## Installazione 
+L'installazione può essere eseguita in due modalità. Lanciando lo script [text](debug_scripts/run_logging_videojs_compilation.sh) e, al termine, avviando i container con il compose:
 ```bash
 docker compose build
 docker compose up  
 ```
-P.S. Il servizio sarà disponibile quando verra printato sul terminale del compose 
+Oppure decommentando la riga _command_ del compose e lanciando direttamente:
+```bash
+docker compose build
+docker compose up  
+```
+Questo compilerà ogni volta il progetto node all'avvio, quindi sarà meno veloce del primo metodo.
+P.S. In questo caso il servizio sarà disponibile quando verra printato sul terminale del compose 
 ```bash
 videojs-1 exited with code 0 
 ```
-## Troubleshooting
+
+## Credits
+Il server che salva e serve i frammenti ffmpeg fa uso di [docker-nginx-dav-ext-module](https://github.com/camptocamp/docker-nginx-dav-ext-module)
+
+# TEST
+È stato implementato un ambiente di test, nella cartella TEST, per confrontare due diversi algoritmi di Adaptive Bitrate (ABR), risolvendo il problema di dover garantire condizioni di rete identiche e dando la possibilità di modificare i profili di rete a proprio piacimento. È stata adottata la seguente soluzione:
+## chrome1 e chrome2
+Sono stati configurati due container Docker basati sull’immagine kasmweb/chrome, entrambi collegati alla rete di nome "ambiente_test_rete_kasm".
+All’interno della cartella _Desktop_ di ciascun container è presente uno script che utilizza tc per impostare lo stesso profilo di rete, mantenendolo sincronizzato tra i due ambienti, e il suo _log.txt_.
+I container chrome1 e chrome2 permettono l'esecuzione del browser chrome e la riproduzione di contenuti dal player, dopo aver incluso il container del player stesso nella rete:
+```bash
+docker network connect ambiente_test_rete_kasm videojs-ll-metrics-nginx-videojs-1
+``` 
+[controllare i nomi da docker ps]
+
+Le due istanze di Chrome sono accessibili via VNC agli indirizzi:
+chrome1:  https://127.0.0.1:7000
+chrome2:  https://127.0.0.1:8000
+(le porte esterne mappano la porta interna al docker 6901)
+Le configurazioni con il compose per lanciare i due container sono contenuti nella cartella _./AMBIENTE\_TEST_.
+Nella stessa cartella è possibile trovare uno script bash per automatizzare anche la creazione della rete con il container del player.
+Nel compose si può notare che è condivisa ai due container la cartella /lib/modules della macchina host ed è montata alla posizione /lib/modules del container. Questo permette di condividere i moduli per l'utilizzo dell'interfaccia IFB (/lib/modules/6.14.0-27-generic/kernel/drivers/net/ifb.ko.zst).
+È stata montata anche nella stessa posizione dove è montato lo script _tc_ una cartella contenente dei profili di rete standard per i test.
+Per L'esfiltrazione dei dati sono state montate le cartelle di Download dei due container kasm associandole rispettivamente, per quello con porta 7000, usato per il test di DYNAMIC, con la cartella datiChrome1 e, per quello con porta 8000, usato per il test di ELASTIC, con la cartellla datiChrome2.
+### CREDENZIALI CONNESSIONE A VNC
+User : kasm_user<br>
+Password: password
+### TEST PLAYER
+Per ottenere l’indirizzo IP del container videojs (che espone il servizio del player sulla porta 8080), , dopo averlo aggiunto alla rete, eseguire:
+ ```bash
+docker network inspect ambiente_test_rete_kasm
+``` 
+Una volta individuato l’IP, è possibile accedere al player da browser al player tramite:
+http://<IP>:8080
+### SCRIPT TC
+Per far funzionare lo script assicurarsi con il seguente comando che l'interfaccia il modulo dell'interfaccia ifb sia attivo sul computer host:
+```bash
+sudo modprobe ifb
+
+```
+All'interno dello script è presente la funzione `limit_banda()`, utilizzata per applicare un profilo di rete simulato su tutte le interfacce disponibili (escluse le interfacce `lo`).
+
+La funzione accetta un parametro, ovvero il limite di banda da applicare (es. `5mbit`, `3mbit`, ecc.), e imposta su ciascuna interfaccia:
+
+- una latenza fissa (`DELAY`, es. 55ms),
+- una percentuale di perdita di pacchetti (`LOSS`, es. 5%),
+- e una limitazione di banda (rate) secondo il parametro passato.
+
+Viene usato `tc` (Traffic Control) per:
+
+1. Rimuovere eventuali regole precedenti;
+2. Applicare una coda HTB (Hierarchical Token Bucket);
+3. Definire una classe con il rate specificato;
+4. Applicare effetti `netem` per simulare condizioni di rete reali (ritardo e perdita).
+
+Questa funzione è chiamata ciclicamente dallo script per alternare la banda tra 5mbit e 3mbit ogni 30 secondi, permettendo test comparativi affidabili tra due ambienti (es. due browser/container) con lo stesso profilo di rete.
+Cambiando le regole dello script tc si possono impostare profili di rete differenti.<br>
+![RAPPRESENTAZIONE GRAFICA DELL'AMBIENTE DI TEST](./Foto_README/test.jpg).
+Nello script tc è possibile selezionare dei profili di rete, presi e adattati dalla [acm-mmsys-2020-grand-challenge](https://github.com/twitchtv/acm-mmsys-2020-grand-challenge/blob/master/fast-network-patterns.js). Per fare ciò basta cambiare i valori delle variabili PROFILE_TYPE, con il nome di profilo selezionato, PROFILE_FILE, con la path assoluta del file in cui si trova il profilo.
+### grafici.py
+I dati salvati nelle cartelle datiChrome1 e datiChrome2 vengono direttamente elaborati dal file grafici.py. Nel file si implementa una pulizia dei dati tramite maschera outlier, calcolata con Z-score robusto, e il plot dei dati raccolti nel test.
+# DEBUG SCRIPTS
+Sono stati aggiunti nella cartella /debug_scripts gli scripts per lanciare sngolarmente i container e attivare il sistema di logging.
+# Troubleshooting
 1) Se si tenterà di **accedere prima della fine della compilazione** alla pagina 127.0.0.1:8080 verrà generato un errore 403.  
 2) Un errore comune nella pipeline è che il server nginx-ffmpeg non riesca a salvare i chunk inviati da FFmpeg con metodo PUT. Errore 500 nel log verbose di docker. Questo è perchè bisogna settare i **permessi di scrittura** e lettura per la cartella srvffmpeg/files dove vengono salvati in maniera persistente i chunk.
 ```bash
@@ -116,60 +186,3 @@ Se non esiste il file crearlo e dopo averlo modificato effettuare
 ```bash
 sudo systemctl restart docker
 ```
-## Credits
-Il server che salva e serve i frammenti ffmpeg fa uso di [docker-nginx-dav-ext-module](https://github.com/camptocamp/docker-nginx-dav-ext-module)
-
-# TEST
-È stato implementato un ambiente di test, nella cartella TEST, per confrontare due diversi algoritmi di Adaptive Bitrate (ABR), risolvendo il problema di dover garantire condizioni di rete identiche e dando la possibilità di modificare i profili di rete a proprio piacimento. È stata adottata la seguente soluzione:
-## chrome1 e chrome2
-Sono stati configurati due container Docker basati sull’immagine kasmweb/chrome, entrambi collegati alla rete di nome "ambiente_test_rete_kasm".
-All’interno della cartella _Desktop_ di ciascun container è presente uno script che utilizza tc per impostare lo stesso profilo di rete, mantenendolo sincronizzato tra i due ambienti, e il suo _log.txt_.
-I container chrome1 e chrome2 permettono l'esecuzione del browser chrome e la riproduzione di contenuti dal player, dopo aver incluso il container del player stesso nella rete:
-```bash
-docker network connect ambiente_test_rete_kasm videojs-ll-metrics-nginx-videojs-1
-``` 
-[controllare i nomi da docker ps]
-
-Le due istanze di Chrome sono accessibili via VNC agli indirizzi:
-chrome1:  https://127.0.0.1:7000
-chrome2:  https://127.0.0.1:8000
-(le porte esterne mappano la porta interna al docker 6901)
-Le configurazioni con il compose per lanciare i due container sono contenuti nella cartella _./AMBIENTE\_TEST_.
-Nella stessa cartella è possibile trovare uno script bash per automatizzare anche la creazione della rete con il container del player.
-Nel compose si può notare che è condivisa ai due container la cartella /lib/modules della macchina host ed è montata alla posizione /lib/modules del container. Questo permette di condividere i moduli per l'utilizzo dell'interfaccia IFB (/lib/modules/6.14.0-27-generic/kernel/drivers/net/ifb.ko.zst).
-### CREDENZIALI CONNESSIONE A VNC
-User : kasm_user<br>
-Password: password
-### TEST PLAYER
-Per ottenere l’indirizzo IP del container videojs (che espone il servizio del player sulla porta 8080), , dopo averlo aggiunto alla rete, eseguire:
- ```bash
-docker network inspect ambiente_test_rete_kasm
-``` 
-Una volta individuato l’IP, è possibile accedere al player da browser al player tramite:
-http://<IP>:8080
-### SCRIPT TC
-Per far funzionare lo script assicurarsi con il seguente comando che l'interfaccia il modulo dell'interfaccia ifb sia attivo sul computer host:
-```bash
-sudo modprobe ifb
-
-```
-All'interno dello script è presente la funzione `limit_banda()`, utilizzata per applicare un profilo di rete simulato su tutte le interfacce disponibili (escluse le interfacce `lo`).
-
-La funzione accetta un parametro, ovvero il limite di banda da applicare (es. `5mbit`, `3mbit`, ecc.), e imposta su ciascuna interfaccia:
-
-- una latenza fissa (`DELAY`, es. 55ms),
-- una percentuale di perdita di pacchetti (`LOSS`, es. 5%),
-- e una limitazione di banda (rate) secondo il parametro passato.
-
-Viene usato `tc` (Traffic Control) per:
-
-1. Rimuovere eventuali regole precedenti;
-2. Applicare una coda HTB (Hierarchical Token Bucket);
-3. Definire una classe con il rate specificato;
-4. Applicare effetti `netem` per simulare condizioni di rete reali (ritardo e perdita).
-
-Questa funzione è chiamata ciclicamente dallo script per alternare la banda tra 5mbit e 3mbit ogni 30 secondi, permettendo test comparativi affidabili tra due ambienti (es. due browser/container) con lo stesso profilo di rete.
-Cambiando le regole dello script tc si possono impostare profili di rete differenti.<br>
-![RAPPRESENTAZIONE GRAFICA DELL'AMBIENTE DI TEST](./Foto_README/test.jpg)
-# DEBUG SCRIPTS
-Sono stati aggiunti nella cartella /debug_scripts gli scripts per lanciare sngolarmente i container e attivare il sistema di logging.
