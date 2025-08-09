@@ -1,4 +1,6 @@
 #!/bin/bash
+PROFILE_TYPE="PROFILE_CASCADE"
+PROFILE_FILE="/home/kasm-user/Desktop/network_patterns/fast-network-patterns.json"
 DELAY="40ms"
 LOSS="0%"
 IFACES=$(ip -o link show | awk -F': ' '{print $2}' | grep -v '^lo$' | sed 's/@.*//')
@@ -10,9 +12,9 @@ log() {
 run_tc() {
   "$@"
   if [ $? -ne 0 ]; then
-    echo "Errore: comando '$*' fallito" >> /home/kasm-user/Desktop/log.txt
+    log "Errore: comando '$*' fallito"
   else
-    echo "200: comando '$*' RIUSCITO" >> /home/kasm-user/Desktop/log.txt
+    log "200: comando '$*' RIUSCITO"
   fi
 }
 
@@ -26,7 +28,7 @@ redirect_banda() {
 limit_banda(){
   local DOWN=$1
   local UP=$2
-  run_tc tc qdisc del dev ifb0 root 2>/dev/null
+  run_tc tc qdisc del dev ifb0 root 2>/dev/null;
   run_tc tc qdisc add dev ifb0 root handle 1: htb default 1
   run_tc tc class add dev ifb0 parent 1: classid 1:1 htb rate "$DOWN" ceil "$UP" quantum 1500
   run_tc tc qdisc add dev ifb0 parent 1:1 handle 10: netem delay "$DELAY" loss "$LOSS" 
@@ -40,13 +42,13 @@ run_tc ip link set dev ifb0 up
 redirect_banda
 
 while true; do
+  jq -c ".\"$PROFILE_TYPE\"[]" "$PROFILE_FILE" | while read -r STEP; do
+    SPEED=$(echo "$STEP" | jq -r '.speed')
+    DURATION=$(echo "$STEP" | jq -r '.duration')
+    log "Imposto banda a ${SPEED}mbit per $DURATION secondi"
+    limit_banda "${SPEED}mbit" "${SPEED}mbit"
 
-  log "Imposto banda a 5mbit"
-  limit_banda "5mbit" "5mbit"
-  log "Attesa 30 secondi"
-  sleep 30
-  log "Imposto banda a 3mbit"
-  limit_banda "3mbit" "3mbit"
-  log "Attesa 30 secondi"
-  sleep 30
+    log "Attesa $DURATION secondi"
+    sleep $DURATION
+  done
 done

@@ -18,10 +18,11 @@ services:
     restart: unless-stopped
     volumes:
       - ./profilo_banda_docker.sh:/home/kasm-user/Desktop/profilo_banda_docker.sh
+      - ./network_patterns:/home/kasm-user/Desktop/network_patterns
       - ./datiChrome1:/home/kasm-user/Downloads/
       - /lib/modules:/lib/modules
     entrypoint: []
-    command: ["bash", "-c", "/home/kasm-user/Desktop/profilo_banda_docker.sh & exec /dockerstartup/vnc_startup.sh"]
+    command: ["bash", "-c", "apt update && apt install -y jq && /home/kasm-user/Desktop/profilo_banda_docker.sh & exec /dockerstartup/vnc_startup.sh"]
     runtime: nvidia
 
   chrome2:
@@ -43,10 +44,11 @@ services:
     restart: unless-stopped
     volumes:
       - ./profilo_banda_docker.sh:/home/kasm-user/Desktop/profilo_banda_docker.sh
+      - ./network_patterns:/home/kasm-user/Desktop/network_patterns
       - ./datiChrome2:/home/kasm-user/Downloads/
       - /lib/modules:/lib/modules
     entrypoint: []
-    command: ["bash", "-c", "/home/kasm-user/Desktop/profilo_banda_docker.sh & exec /dockerstartup/vnc_startup.sh"]
+    command: ["bash", "-c", "apt update && apt install -y jq && /home/kasm-user/Desktop/profilo_banda_docker.sh & exec /dockerstartup/vnc_startup.sh"]
     runtime: nvidia
 
 networks:
