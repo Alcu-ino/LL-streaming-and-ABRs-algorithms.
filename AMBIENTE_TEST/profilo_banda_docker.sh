@@ -1,6 +1,6 @@
 #!/bin/bash
-PROFILE_TYPE="PROFILE_FAST_JITTERS"
-PROFILE_FILE="/home/kasm-user/Desktop/network_patterns/normal-network-patterns.json"
+PROFILE_TYPE="PROFILE_CASCADE"
+PROFILE_FILE="/home/kasm-user/Desktop/network_patterns/fast-network-patterns.json"
 DELAY="40ms"
 LOSS="0%"
 IFACES=$(ip -o link show | awk -F': ' '{print $2}' | grep -v '^lo$' | sed 's/@.*//')

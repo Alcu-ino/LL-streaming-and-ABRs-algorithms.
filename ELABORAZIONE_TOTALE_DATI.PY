@@ -20,8 +20,10 @@ sigmabitrateReteII = []
 sigmabitrateVideoII = []
 sigmadelayII = []
 sigmabufferII = []
-for j in os.listdir("./AMBIENTE_TEST/datiChrome1/"):
-    for i in os.listdir("./AMBIENTE_TEST/datiChrome1/"+j):
+dir = sorted(os.listdir("./AMBIENTE_TEST/datiChrome1/"))
+for j in dir:
+    files = sorted(os.listdir("./AMBIENTE_TEST/datiChrome1/"+j))
+    for i in files:
     # ---------- ELASTIC ----------
         file1 = './AMBIENTE_TEST/datiChrome2/'+j+'/'+i
         df1 = pd.read_csv(file1)
