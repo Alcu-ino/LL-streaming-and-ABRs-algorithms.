@@ -1,0 +1,190 @@
+video_stats_PROFILE_SPIKE_fastnet.csv
+ELASTIC
+Media banda stimata: 819.3359402985075
+Media livello riproduzione: 738.3189054726369
+Media delay: 3.386427970384699
+Media buffer: 1.8272816517412942
+sigma banda: 171.45385628660756
+sigma video: 164.0969157298072
+sigma delay: 3.683040486168263
+sigma buffer: 1.3220846793738479
+DYNAMIC
+Media banda stimata: 875.139774509804
+Media livello riproduzione: 838.4588235294119
+Media delay: 5.348950089588758
+Media buffer: 2.6475789460784305
+sigma banda: 204.9908152738684
+sigma video: 439.7204674346747
+sigma delay: 10.016085258553053
+sigma buffer: 1.2683731155154911
+video_stats_PROFILE_INTRA_CASCADE_fastnet.csv
+ELASTIC
+Media banda stimata: 767.0583403141362
+Media livello riproduzione: 855.2413612565446
+Media delay: 10.61591277856404
+Media buffer: 4.1094585235602095
+sigma banda: 150.67447066904626
+sigma video: 753.7224588952961
+sigma delay: 16.43989688391531
+sigma buffer: 3.703709833839169
+DYNAMIC
+Media banda stimata: 766.7406682692308
+Media livello riproduzione: 714.5028846153847
+Media delay: 15.964199848300467
+Media buffer: 13.25076489423077
+sigma banda: 174.30913220162944
+sigma video: 61.418959201302975
+sigma delay: 10.926041556033868
+sigma buffer: 6.959670446705181
+video_stats_PROFILE_SLOW_JITTERS_fastnet.csv
+ELASTIC
+Media banda stimata: 813.0542673796791
+Media livello riproduzione: 848.6529411764704
+Media delay: 16.54400205077692
+Media buffer: 10.771892411764707
+sigma banda: 199.7943669421142
+sigma video: 522.7541162159896
+sigma delay: 17.142248754566523
+sigma buffer: 5.615898311352717
+DYNAMIC
+Media banda stimata: 731.5220917874395
+Media livello riproduzione: 702.086956521739
+Media delay: 15.403932993632761
+Media buffer: 14.069345188405798
+sigma banda: 133.39883031426393
+sigma video: 19.906571000503973
+sigma delay: 2.1677818919284295
+sigma buffer: 3.3838924486887145
+video_stats_PROFILE_FAST_JITTERS_fastnet.csv
+ELASTIC
+Media banda stimata: 829.4739850746269
+Media livello riproduzione: 762.0373134328358
+Media delay: 18.900405087538832
+Media buffer: 15.53139727363184
+sigma banda: 194.0997883450336
+sigma video: 318.633958724559
+sigma delay: 13.049872867719406
+sigma buffer: 8.11019954298012
+DYNAMIC
+Media banda stimata: 932.3764726368161
+Media livello riproduzione: 1408.180597014925
+Media delay: 45.553287089560506
+Media buffer: 7.508070079601989
+sigma banda: 208.15012036482466
+sigma video: 868.7623150616549
+sigma delay: 47.47925225004259
+sigma buffer: 7.9425333201794786
+video_stats_PROFILE_CASCADE_fastnet.csv
+ELASTIC
+Media banda stimata: 840.6198358662614
+Media livello riproduzione: 977.6860182370821
+Media delay: 12.902984677047307
+Media buffer: 2.7052482857142843
+sigma banda: 175.58414820885275
+sigma video: 1000.9800410601905
+sigma delay: 32.433321710776475
+sigma buffer: 1.3664141053484984
+DYNAMIC
+Media banda stimata: 974.569489864865
+Media livello riproduzione: 1219.877702702703
+Media delay: 22.86584175227919
+Media buffer: 2.7887355540540537
+sigma banda: 234.73409797847896
+sigma video: 796.0378480426309
+sigma delay: 37.83985511586315
+sigma buffer: 2.8668559942823313
+video_stats_PROFILE_SPIKE.csv
+ELASTIC
+Media banda stimata: 787.9348113207549
+Media livello riproduzione: 812.9570754716981
+Media delay: 8.456266735052266
+Media buffer: 4.111559136792453
+sigma banda: 298.5803795829973
+sigma video: 549.1370185898843
+sigma delay: 17.19390242834727
+sigma buffer: 3.445932354480471
+DYNAMIC
+Media banda stimata: 736.3668294930875
+Media livello riproduzione: 797.8294930875576
+Media delay: 12.15837352369563
+Media buffer: 6.582524967741934
+sigma banda: 280.33626728078707
+sigma video: 374.53211457022394
+sigma delay: 19.907189062788138
+sigma buffer: 5.336166581427228
+video_stats_PROFILE_INTRA_CASCADE.csv
+ELASTIC
+Media banda stimata: 578.067906344411
+Media livello riproduzione: 701.5673716012084
+Media delay: 10.155932006898592
+Media buffer: 8.202369196374624
+sigma banda: 193.22236390233482
+sigma video: 15.75658761319732
+sigma delay: 5.451880392927136
+sigma buffer: 4.097024993143339
+DYNAMIC
+Media banda stimata: 594.5230061349694
+Media livello riproduzione: 701.5806748466256
+Media delay: 7.4383214435793255
+Media buffer: 6.470677315950919
+sigma banda: 214.40572726761135
+sigma video: 15.876591582602831
+sigma delay: 2.9657354785599432
+sigma buffer: 3.069753699371822
+video_stats_PROFILE_CASCADE.csv
+ELASTIC
+Media banda stimata: 766.4087835051547
+Media livello riproduzione: 702.6731958762886
+Media delay: 17.94266436517832
+Media buffer: 16.761350412371137
+sigma banda: 211.25337698084786
+sigma video: 23.719423140461487
+sigma delay: 2.8939036809492737
+sigma buffer: 4.043569588187998
+DYNAMIC
+Media banda stimata: 719.4713287197233
+Media livello riproduzione: 703.680276816609
+Media delay: 17.712329403049313
+Media buffer: 16.720814062283736
+sigma banda: 217.23618777767928
+sigma video: 29.0990622554201
+sigma delay: 3.2412820129784663
+sigma buffer: 3.7622508640715995
+video_stats_PROFILE_FAST_JITTERS.csv
+ELASTIC
+Media banda stimata: 979.0783818897637
+Media livello riproduzione: 868.4196850393702
+Media delay: 12.48645518456619
+Media buffer: 2.2899872519685034
+sigma banda: 280.007658337787
+sigma video: 516.6171217435987
+sigma delay: 31.192345619695587
+sigma buffer: 2.710402887594762
+DYNAMIC
+Media banda stimata: 979.758755319149
+Media livello riproduzione: 843.095390070922
+Media delay: 4.999965350900863
+Media buffer: 1.5435849255319138
+sigma banda: 218.01524350167028
+sigma video: 407.95533167041987
+sigma delay: 15.414634596374219
+sigma buffer: 1.0989516876306022
+video_stats_PROFILE_SLOW_JITTERS.csv
+ELASTIC
+Media banda stimata: 752.4724537037038
+Media livello riproduzione: 752.0435185185185
+Media delay: 9.735590703560543
+Media buffer: 3.52696472530864
+sigma banda: 259.6822623353745
+sigma video: 257.8732121975849
+sigma delay: 17.75063140531295
+sigma buffer: 1.8210195422950304
+DYNAMIC
+Media banda stimata: 765.1155993975904
+Media livello riproduzione: 820.3283132530121
+Media delay: 7.31260217114939
+Media buffer: 2.240519207831325
+sigma banda: 252.46952200031066
+sigma video: 412.84030188562286
+sigma delay: 15.664657524796343
+sigma buffer: 2.4133796450458345
