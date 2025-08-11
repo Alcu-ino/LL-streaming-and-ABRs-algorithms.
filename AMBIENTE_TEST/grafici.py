@@ -3,14 +3,14 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 # ---------- ELASTIC ----------
-df1 = pd.read_csv('./AMBIENTE_TEST/datiChrome2/video_stats (2).csv')
+df1 = pd.read_csv('./AMBIENTE_TEST/datiChrome2/video_stats.csv')
 bitrateRete1 = df1[" Bitrate Download (kbps)"]
 bitrateVideo1 = df1[" Bitrate Video (kbps)"]
 delay1 = df1[" Delay (s)"]
 buffer1 = df1[" Buffer(s)"]
 
 # ---------- DYNAMIC ----------
-df2 = pd.read_csv('./AMBIENTE_TEST/datiChrome1/video_stats (2).csv')
+df2 = pd.read_csv('./AMBIENTE_TEST/datiChrome1/video_stats.csv')
 bitrateRete2 = df2[" Bitrate Download (kbps)"]
 bitrateVideo2 = df2[" Bitrate Video (kbps)"]
 delay2 = df2[" Delay (s)"]
