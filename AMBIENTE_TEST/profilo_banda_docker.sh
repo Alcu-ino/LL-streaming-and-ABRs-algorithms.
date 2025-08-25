@@ -1,5 +1,5 @@
 #!/bin/bash
-PROFILE_TYPE="PROFILE_CASCADE"
+PROFILE_TYPE="PROFILE_FAST_JITTERS"
 PROFILE_FILE="/home/kasm-user/Desktop/network_patterns/fast-network-patterns.json"
 DELAY="40ms"
 LOSS="0%"

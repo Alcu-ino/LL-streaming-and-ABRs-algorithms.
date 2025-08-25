@@ -187,7 +187,7 @@ for j in dir:
         with open('reportDispersione.txt', 'a') as f:
             f.write(i+"\n")
             
-            f.write("ELASTIC\n")
+            f.write("DYNAMIC\n")
             f.write("Media banda stimata: "+str(mediaRete2)+"\n") 
             bitrateReteII.append(mediaRete2)
             f.write("Media livello riproduzione: "+str(mediaVideo2)+"\n")
@@ -207,9 +207,9 @@ for j in dir:
             sigmabufferII.append(mediaBuffer2)
 
 
-            f.write("DYNAMIC\n")
+            f.write("ELASTIC\n")
             f.write("Media banda stimata: "+str(mediaRete1)+"\n")
-            bitrateReteI.append(mediaRete2)
+            bitrateReteI.append(mediaRete1)
             f.write("Media livello riproduzione: "+str(mediaVideo1)+"\n")
             bitrateVideoI.append(mediaVideo1)
             f.write("Media delay: "+str(mediaDelay1)+"\n")
@@ -218,7 +218,7 @@ for j in dir:
             bufferI.append(mediaBuffer1)
             
             f.write("sigma banda: "+str(sigmaRete1)+"\n")
-            sigmabitrateReteI.append(mediaRete2)
+            sigmabitrateReteI.append(mediaRete1)
             f.write("sigma video: "+str(sigmaVideo1)+"\n")
             sigmabitrateVideoI.append(mediaVideo1)
             f.write("sigma delay: "+str(sigmaDelay1)+"\n")
@@ -257,8 +257,8 @@ fig.suptitle('Analisi Video - Elastic vs Dynamic - Punti con dispersioni dei tes
 # Funzione per scatter con barre d'errore
 def plot_metric(ax, valori_I, errori_I, valori_II, errori_II, title):
     x = np.arange(len(valori_I))
-    ax.errorbar(x - 0.1, valori_I, yerr=errori_I, fmt='o', capsize=4, label="Dynamic", color='tab:blue')
-    ax.errorbar(x + 0.1, valori_II, yerr=errori_II, fmt='o', capsize=4, label="Elastic", color='tab:red')
+    ax.errorbar(x - 0.1, valori_I, yerr=errori_I, fmt='o', capsize=4, label="ELASTIC", color='tab:blue')
+    ax.errorbar(x + 0.1, valori_II, yerr=errori_II, fmt='o', capsize=4, label="DYNAMIC", color='tab:red')
     ax.set_xticks([0, 1, 2, 3, 4, 5, 6, 7, 8, 9])
     ax.set_xticklabels(test)
 
