@@ -7,19 +7,20 @@ bitrateReteI = []
 bitrateVideoI = []
 delayI = []
 bufferI = []
-sigmabitrateReteI = []
-sigmabitrateVideoI = []
-sigmadelayI = []
-sigmabufferI = []
+AmplitudeBitrateReteI = []
+AmplitudeBitrateVideoI = []
+AmplitudeDelayI = []
+AmplitudeBufferI = []
 
 bitrateReteII = []
 bitrateVideoII = []
 delayII = []
 bufferII = []
-sigmabitrateReteII = []
-sigmabitrateVideoII = []
-sigmadelayII = []
-sigmabufferII = []
+AmplitudeBitrateReteII = []
+AmplitudeBitrateVideoII = []
+AmplitudeDelayII = []
+AmplitudeBufferII = []
+
 dir = sorted(os.listdir("./AMBIENTE_TEST/datiChrome1/"))
 for j in dir:
     files = sorted(os.listdir("./AMBIENTE_TEST/datiChrome1/"+j))
@@ -146,86 +147,59 @@ for j in dir:
         mediaVideo1 = np.mean(bitrateVideo1)
         mediaDelay1 = np.mean(delay1)
         mediaBuffer1 = np.mean(buffer1)
-
-        sigmaRete1 = np.std(bitrateRete1)
-        sigmaVideo1 = np.std(bitrateVideo1)
-        sigmaDelay1 = np.std(delay1)
-        sigmaBuffer1 = np.std(buffer1)
-
+        
+        UpperAmplitudeRete1 = np.max(bitrateRete1)-medianaRete1
+        LowerAmplitudeRete1 = medianaRete1 - np.min(bitrateRete1)
+        UpperAmplitudeVideo1 = np.max(bitrateVideo1)-mediaVideo1
+        LowerAmplitudeVideo1 = mediaVideo1-np.min(bitrateVideo1)
+        UpperAmplitudeDelay1 = np.max(delay1)-mediaDelay1
+        LowerAmplitudeDelay1 = mediaDelay1-np.min(delay1)
+        UpperAmplitudeBuffer1 = np.max(buffer1) - mediaBuffer1
+        LowerAmplitudeBuffer1 = mediaBuffer1- np.min(buffer1)
+        
         print("Media banda stimata: ", mediaRete1)
         print("Media livello riproduzione: ", mediaVideo1)
         print("Media delay: ", mediaDelay1)
         print("Media buffer: ", mediaBuffer1)
-
-        print("sigma banda: ", sigmaRete1)
-        print("sigma video: ", sigmaVideo1)
-        print("sigma delay: ", sigmaDelay1)
-        print("sigma buffer: ", sigmaBuffer1)
-
 
         print("DYNAMIC")
         mediaRete2 = np.mean(bitrateRete2)
         mediaVideo2 = np.mean(bitrateVideo2)
         mediaDelay2 = np.mean(delay2)
         mediaBuffer2 = np.mean(buffer2)
-
-        sigmaRete2 = np.std(bitrateRete2)
-        sigmaVideo2 = np.std(bitrateVideo2)
-        sigmaDelay2 = np.std(delay2)
-        sigmaBuffer2 = np.std(buffer2)
+        
+        UpperAmplitudeRete2 = np.max(bitrateRete2)-medianaRete2
+        LowerAmplitudeRete2 = medianaRete2 - np.min(bitrateRete2)
+        UpperAmplitudeVideo2 = np.max(bitrateVideo2)-mediaVideo2
+        LowerAmplitudeVideo2 = mediaVideo2-np.min(bitrateVideo2)
+        UpperAmplitudeDelay2 = np.max(delay2)-mediaDelay2
+        LowerAmplitudeDelay2 = mediaDelay2-np.min(delay2)
+        UpperAmplitudeBuffer2 = np.max(buffer2) - mediaBuffer2
+        LowerAmplitudeBuffer2 = mediaBuffer2 - np.min(buffer2)
 
         print("Media banda stimata: ", mediaRete2)
         print("Media livello riproduzione: ", mediaVideo2)
         print("Media delay: ", mediaDelay2)
         print("Media buffer: ", mediaBuffer2)
-
-        print("sigma banda: ", sigmaRete2)
-        print("sigma video: ", sigmaVideo2)
-        print("sigma delay: ", sigmaDelay2)
-        print("sigma buffer: ", sigmaBuffer2)
         
-        with open('reportDispersione.txt', 'a') as f:
-            f.write(i+"\n")
-            
-            f.write("DYNAMIC\n")
-            f.write("Media banda stimata: "+str(mediaRete2)+"\n") 
-            bitrateReteII.append(mediaRete2)
-            f.write("Media livello riproduzione: "+str(mediaVideo2)+"\n")
-            bitrateVideoII.append(mediaVideo2)
-            f.write("Media delay: "+str(mediaDelay2)+"\n")
-            delayII.append(mediaDelay2)
-            f.write("Media buffer: "+str(mediaBuffer2)+"\n")
-            bufferII.append(mediaBuffer2)
-            
-            f.write("sigma banda: "+str(sigmaRete2)+"\n")
-            sigmabitrateReteII.append(mediaRete2)
-            f.write("sigma video: "+str(sigmaVideo2)+"\n")
-            sigmabitrateVideoII.append(mediaVideo2)
-            f.write("sigma delay: "+str(sigmaDelay2)+"\n")
-            sigmadelayII.append(mediaDelay2)        
-            f.write("sigma buffer: "+str(sigmaBuffer2)+"\n")
-            sigmabufferII.append(mediaBuffer2)
 
+        bitrateReteI.append(mediaRete1)
+        bitrateVideoI.append(mediaVideo1)
+        delayI.append(mediaDelay1)
+        bufferI.append(mediaBuffer1) 
+        AmplitudeBitrateReteI.append([LowerAmplitudeRete1,UpperAmplitudeRete1])
+        AmplitudeBitrateVideoI.append([LowerAmplitudeVideo1,UpperAmplitudeVideo1])
+        AmplitudeDelayI.append([LowerAmplitudeDelay1,UpperAmplitudeDelay1])
+        AmplitudeBufferI.append([LowerAmplitudeBuffer1,UpperAmplitudeBuffer1])
 
-            f.write("ELASTIC\n")
-            f.write("Media banda stimata: "+str(mediaRete1)+"\n")
-            bitrateReteI.append(mediaRete1)
-            f.write("Media livello riproduzione: "+str(mediaVideo1)+"\n")
-            bitrateVideoI.append(mediaVideo1)
-            f.write("Media delay: "+str(mediaDelay1)+"\n")
-            delayI.append(mediaDelay1)
-            f.write("Media buffer: "+str(mediaBuffer1)+"\n")
-            bufferI.append(mediaBuffer1)
-            
-            f.write("sigma banda: "+str(sigmaRete1)+"\n")
-            sigmabitrateReteI.append(mediaRete1)
-            f.write("sigma video: "+str(sigmaVideo1)+"\n")
-            sigmabitrateVideoI.append(mediaVideo1)
-            f.write("sigma delay: "+str(sigmaDelay1)+"\n")
-            sigmadelayI.append(mediaDelay1)
-            f.write("sigma buffer: "+str(sigmaBuffer1)+"\n")
-            sigmabufferI.append(mediaBuffer1)
-            f.close()
+        bitrateReteII.append(mediaRete2)
+        bitrateVideoII.append(mediaVideo2)
+        delayII.append(mediaDelay2)
+        bufferII.append(mediaBuffer2)
+        AmplitudeBitrateReteII.append([LowerAmplitudeRete2,UpperAmplitudeRete2])
+        AmplitudeBitrateVideoII.append([LowerAmplitudeVideo2,UpperAmplitudeVideo2])
+        AmplitudeDelayII.append([LowerAmplitudeDelay2,UpperAmplitudeDelay2])
+        AmplitudeBufferII.append([LowerAmplitudeBuffer2,UpperAmplitudeBuffer2])
 
 test = ["CASCADE fn", "FAST JITTERS fn", "INTRA CASCADE fn", "SLOW JITTERS fn", "SPIKE fn", "CASCADE","FAST JITTERS","INTRA CASCADE","SLOW JITTERS","SPIKE"]
 
@@ -234,21 +208,19 @@ bitrateReteI = np.array(bitrateReteI)
 bitrateVideoI = np.array(bitrateVideoI)
 delayI = np.array(delayI)
 bufferI = np.array(bufferI)
-
-sigmabitrateReteI = np.array(sigmabitrateReteI)
-sigmabitrateVideoI = np.array(sigmabitrateVideoI)
-sigmadelayI = np.array(sigmadelayI)
-sigmabufferI = np.array(sigmabufferI)
+AmplitudeBitrateReteI = np.array(AmplitudeBitrateReteI)
+AmplitudeBitrateVideoI = np.array(AmplitudeBitrateVideoI)
+AmplitudeDelayI = np.array(AmplitudeDelayI)
+AmplitudeBufferI = np.array(AmplitudeBufferI)
 
 bitrateReteII = np.array(bitrateReteII)
 bitrateVideoII = np.array(bitrateVideoII)
 delayII = np.array(delayII)
 bufferII = np.array(bufferII)
-
-sigmabitrateReteII = np.array(sigmabitrateReteII)
-sigmabitrateVideoII = np.array(sigmabitrateVideoII)
-sigmadelayII = np.array(sigmadelayII)
-sigmabufferII = np.array(sigmabufferII)
+AmplitudeBitrateReteII = np.array(AmplitudeBitrateReteII)
+AmplitudeBitrateVideoII = np.array(AmplitudeBitrateVideoII)
+AmplitudeDelayII = np.array(AmplitudeDelayII)
+AmplitudeBufferII = np.array(AmplitudeBufferII)
 
 # Layout
 fig, axs = plt.subplots(4, 1, figsize=(14, 12))
@@ -267,10 +239,10 @@ def plot_metric(ax, valori_I, errori_I, valori_II, errori_II, title):
     ax.grid(axis='y', linestyle='--', alpha=0.7)
 
 # Disegno le 4 metriche
-plot_metric(axs[0], bitrateReteI, sigmabitrateReteI, bitrateReteII, sigmabitrateReteII, "Bitrate Rete")
-plot_metric(axs[1], bitrateVideoI, sigmabitrateVideoI, bitrateVideoII, sigmabitrateVideoII, "Bitrate Video")
-plot_metric(axs[2], delayI, sigmadelayI, delayII, sigmadelayII, "Delay")
-plot_metric(axs[3], bufferI, sigmabufferI, bufferII, sigmabufferII, "Buffer")
+plot_metric(axs[0], bitrateReteI, AmplitudeBitrateReteI.T, bitrateReteII, AmplitudeBitrateReteII.T, "Bitrate Rete")
+plot_metric(axs[1], bitrateVideoI, AmplitudeBitrateVideoI.T, bitrateVideoII, AmplitudeBitrateVideoII.T, "Bitrate Video")
+plot_metric(axs[2], delayI, AmplitudeDelayI.T, delayII, AmplitudeDelayII.T, "Delay")
+plot_metric(axs[3], bufferI, AmplitudeBufferI.T, bufferII, AmplitudeBufferII.T, "Buffer")
 
 plt.tight_layout(rect=[0, 0.03, 1, 0.95])
 plt.show()
