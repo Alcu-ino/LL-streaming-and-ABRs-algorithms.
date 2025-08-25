@@ -3,6 +3,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import os
 
+#Numpy array (conversione dopo)
 bitrateReteI = []
 bitrateVideoI = []
 delayI = []
@@ -20,7 +21,8 @@ AmplitudeBitrateReteII = []
 AmplitudeBitrateVideoII = []
 AmplitudeDelayII = []
 AmplitudeBufferII = []
-
+###
+#DISPLAY GRAFICI PROFILI
 dir = sorted(os.listdir("./AMBIENTE_TEST/datiChrome1/"))
 for j in dir:
     files = sorted(os.listdir("./AMBIENTE_TEST/datiChrome1/"+j))
