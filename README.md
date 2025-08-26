@@ -141,7 +141,7 @@ Viene usato `tc` (Traffic Control) per:
 3. Definire una classe con il rate specificato;
 4. Applicare effetti `netem` per simulare condizioni di rete reali (ritardo e perdita).
 
-Questa funzione è chiamata ciclicamente dallo script per alternare la banda tra 5mbit e 3mbit ogni 30 secondi, permettendo test comparativi affidabili tra due ambienti (es. due browser/container) con lo stesso profilo di rete.
+Questa funzione è chiamata ciclicamente dallo script per alternare la banda e disegnare il profilo di rete desiderato, permettendo test comparativi affidabili tra due ambienti (es. due browser/container) con lo stesso profilo di rete.
 Cambiando le regole dello script tc si possono impostare profili di rete differenti.<br>
 ![RAPPRESENTAZIONE GRAFICA DELL'AMBIENTE DI TEST](./Foto_README/test.jpg).
 
