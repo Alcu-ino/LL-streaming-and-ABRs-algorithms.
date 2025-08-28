@@ -1,5 +1,5 @@
 #!/bin/bash
-PROFILE_TYPE="PROFILE_SPIKE"
+PROFILE_TYPE="PROFILE_INTRA_CASCADE"
 PROFILE_FILE="/home/kasm-user/Desktop/network_patterns/normal-network-patterns.json"
 DELAY="40ms"
 LOSS="0%"
