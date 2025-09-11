@@ -55,6 +55,7 @@ split=1[s0]" \
 -frag_type $fragType \
 -flags +global_header \
 -ldash 1 \
+-remove_at_exit 1 \
 -utc_timing_url 'https://time.akamai.com?iso&amp;ms' \
 -format_options 'movflags=cmaf' \
 -write_prft 1 \

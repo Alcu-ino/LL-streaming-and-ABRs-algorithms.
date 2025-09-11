@@ -69,7 +69,7 @@ for j in dir:
         tempo2 = tempo2[~outlier2]
         buffer2 = buffer2[~outlier2]
         # ---------- CREATE SUBPLOTS ----------
-        fig, axs = plt.subplots(5, 2, figsize=(14, 12))
+        fig, axs = plt.subplots(5, 2, figsize=(14, 12), sharey="row")
         fig.suptitle('Analisi Video - Elastic vs Dynamic'+" "+(i[12:]), fontsize=16)
 
 
